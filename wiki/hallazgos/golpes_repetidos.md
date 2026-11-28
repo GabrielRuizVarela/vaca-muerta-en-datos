@@ -1,11 +1,15 @@
 # Golpes repetidos (R1)
 
+No es la «R1» de la regla de cruce de `pipeline.bloques` (`CRUCE_R1`, en `docs/reglas-fijadas.md`): son dos reglas distintas con el mismo nombre. Aquí R1 es solo la de los golpes repetidos.
+
 Un padre ya golpeado puede recibir otro hijo a menos de 1 km meses después. D2 mide solo el primer golpe de cada padre; D10 saca el segundo para ver si el primero persiste. R1 mide el efecto **del** golpe posterior: cada uno es un evento propio, y se lo compara con padres de la misma historia (ya golpeados antes, con su último golpe la misma cantidad de meses atrás). La regla se fijó en 0670d9c antes de calcular ninguna cifra ("regla fijada en 0670d9c antes de calcular").
 
 **Veredicto: se repite en cada golpe.**
 
 - ATT de R1 (suba del corte de agua de un golpe posterior, en puntos porcentuales): +9,6 (IC 95 %: +3,7 a +15,0), 408 golpes.
 - El ATT de D2 con el que se compara (primer golpe): +13,8 (IC 95 %: +9,5 a +19,9), 447 tratados.
+- Qué mide el ATT de R1: lo mismo que D2, el mayor de los meses 0 y 1 después del golpe menos la media de la base, con 6 meses previos limpios (D2 pide 12). No es un promedio de meses: el mes a mes está abajo.
+- Por orden del golpe (sin veredicto): k = 2 da +12,3 (IC 95 %: +6,1 a +20,1; 260 golpes); k >= 3 da +4,8 (IC 95 %: -1,2 a +11,6; 148 golpes). El rótulo del veredicto se aplica al conjunto: dice que un golpe posterior, en promedio, repite la suba, no que cada golpe la repita.
 - Placebo (meses −3 a −1 antes del golpe): +0,1 (IC 95 %: -2,3 a +2,7).
 
 ## Mes a mes desde el golpe posterior
@@ -52,5 +56,7 @@ Sin veredicto.
 - Con menos de 8 meses desde el anterior (se cuentan, no se estiman): 409.
 - Elegibles: 476; en celdas con controles: 433.
 - Pozos sin bloque de 5 km que salen del bootstrap: 5.
+
+Por qué las cuentas no se restan a simple vista. Si de los golpes posteriores se sacan los de menos de 8 meses desde el anterior, quedan más que los elegibles: la regla pide además edad mínima (6 meses de petróleo), base de W válida y ningún golpe a menos de 2 km en los 6 meses previos. Los elegibles que entran en celdas con controles son menos que los elegibles (una celda sin controles suficientes sale entera, y los pozos sin bloque salen), y los tratados del ATT son menos que los de las celdas porque solo cuentan los que tienen dW medido en el mes del golpe y el siguiente, en celdas con al menos 5 controles con dW. El mart guarda las cuentas de arriba, no cuánto saca cada filtro.
 
 **Lo que no dice:** las tendencias paralelas valen condicionadas al tiempo desde el golpe anterior y no se pueden probar después de g; los golpes posteriores caen donde el relleno es denso, así que los tratados están seleccionados; los eventos con menos de 8 meses desde el anterior no se estiman; el golpe es por distancia de boca de pozo, no por distancia lateral.

@@ -656,8 +656,9 @@ def pagina(con) -> str:
           "Un diseño sin muestra, sin fila o sin IC entra con p = 1: la familia no se achica. D7 y D9 se leen de la fila `dW` de "
           "su mart, que guarda sus resultados en la columna `resultado`. D11c se sumó después de la primera corrida, con las "
           "cifras de D11 ya conocidas: la regla de D11 le da veredicto propio, como a D4 y D12 sus dos filas (segunda "
-          "aclaración de la regla, en `pipeline/inferencia.py`). E2 y D14 se sumaron después, cada uno con su regla fijada antes "
-          "de calcular ninguna de sus cifras (`82d58c0` en `pipeline/stacked.py` y `5002094` en `pipeline/causal_exposicion.py`); "
+          "aclaración de la regla, en `pipeline/inferencia.py`). E2, D14 y R1 se sumaron después, cada uno con su regla fijada antes "
+          "de calcular ninguna de sus cifras (`82d58c0` en `pipeline/stacked.py`, `5002094` en `pipeline/causal_exposicion.py` y "
+          "`0670d9c` en `pipeline/golpes_repetidos.py`); "
           "sumarlos sube k y puede cambiar el p ajustado de los demás.", "",
           "| Diseño | Fuente | Estado | Veredicto del diseño | Valor | IC 95% | p | p de Holm | ¿Rechaza? |",
           "| --- | --- | --- | --- | ---: | --- | ---: | ---: | --- |"]

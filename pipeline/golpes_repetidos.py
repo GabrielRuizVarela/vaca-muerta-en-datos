@@ -2,9 +2,11 @@
 
 Se corre despues de pipeline.causal_exposicion:  uv run python -m pipeline.golpes_repetidos
 
-Las reglas de este modulo se citan tal como se escribieron: "este commit" es el commit en que se fijo la regla de abajo. Su
-SHA, la fecha y el texto estan en docs/reglas-fijadas.md (lo agrega el carril de textos, T) y en la pagina
-wiki/hallazgos/golpes_repetidos.md que genera el modulo ("regla fijada en <sha> antes de calcular").
+Las reglas de este modulo se citan tal como se escribieron: "este commit" es el commit en que se fijo la regla de abajo
+(0670d9c, y su aclaracion 1 en 99ed77a), y el mapa del Estratega y la revision independiente que nombran
+(docs/orquestacion/mapa.md, docs/revision-independiente.md) no se publican. El SHA, la fecha y el texto de cada regla estan
+en docs/reglas-fijadas.md y en la pagina wiki/hallazgos/golpes_repetidos.md que genera el modulo ("regla fijada en <sha>
+antes de calcular").
 
 REGLA FIJADA ANTES DE CALCULAR (2026-11-28, carril LR, paso R1 del mapa del Estratega, docs/orquestacion/mapa.md). Este
 commit trae solo la regla, las constantes y el veredicto; no se calculo ninguna cuenta de golpes posteriores, ningun efecto
@@ -397,6 +399,8 @@ def pagina_golpes_repetidos(con) -> str:
     d2 = d[("d2", "ATT_W", None)]
     lineas = [
         "# Golpes repetidos (R1)", "",
+        "No es la «R1» de la regla de cruce de `pipeline.bloques` (`CRUCE_R1`, en `docs/reglas-fijadas.md`): son dos reglas "
+        "distintas con el mismo nombre. Aquí R1 es solo la de los golpes repetidos.", "",
         "Un padre ya golpeado puede recibir otro hijo a menos de 1 km meses después. D2 mide solo el primer golpe de cada padre; "
         "D10 saca el segundo para ver si el primero persiste. R1 mide el efecto **del** golpe posterior: cada uno es un evento "
         "propio, y se lo compara con padres de la misma historia (ya golpeados antes, con su último golpe la misma cantidad de "
@@ -407,7 +411,17 @@ def pagina_golpes_repetidos(con) -> str:
         f"(IC 95 %: {_pp(bajo)} a {_pp(alto)}), {n} golpes.",
         f"- El ATT de D2 con el que se compara (primer golpe): {_pp(d2[6])} (IC 95 %: {_pp(d2[7])} a {_pp(d2[8])}), "
         f"{d2[4]} tratados.",
+        "- Qué mide el ATT de R1: lo mismo que D2, el mayor de los meses 0 y 1 después del golpe menos la media de la base, "
+        f"con {VENTANA_PREVIA_POSTERIOR} meses previos limpios (D2 pide 12). No es un promedio de meses: el mes a mes está "
+        "abajo.",
     ]
+    o2, o3 = d.get(("orden", "k=2", None)), d.get(("orden", "k>=3", None))
+    if o2 is not None and o3 is not None:
+        lineas.append("- Por orden del golpe (sin veredicto): "
+                      f"k = 2 da {_pp(o2[6])} (IC 95 %: {_pp(o2[7])} a {_pp(o2[8])}; {o2[4]} golpes); "
+                      f"k >= 3 da {_pp(o3[6])} (IC 95 %: {_pp(o3[7])} a {_pp(o3[8])}; {o3[4]} golpes). "
+                      "El rótulo del veredicto se aplica al conjunto: dice que un golpe posterior, en promedio, repite la suba, "
+                      "no que cada golpe la repita.")
     if n < MIN_TRATADOS_D5:
         lineas.append(f"- Con menos de {MIN_TRATADOS_D5} golpes con controles no hay veredicto: es un resultado terminado, "
                       "no una falla; abajo van las cuentas.")
@@ -433,7 +447,15 @@ def pagina_golpes_repetidos(con) -> str:
                    f"- Golpes posteriores (orden 2 o más): {cuenta['eventos_orden_2_o_mas']}.",
                    f"- Con menos de {S_MIN_POSTERIOR} meses desde el anterior (se cuentan, no se estiman): {cuenta['s_2_a_7']}.",
                    f"- Elegibles: {cuenta['elegibles']}; en celdas con controles: {cuenta['en_celdas_con_controles']}.",
-                   f"- Pozos sin bloque de 5 km que salen del bootstrap: {cuenta['pozos_sin_bloque']}.", ""]
+                   f"- Pozos sin bloque de 5 km que salen del bootstrap: {cuenta['pozos_sin_bloque']}.", "",
+                   "Por qué las cuentas no se restan a simple vista. Si de los golpes posteriores se sacan los de menos de "
+                   f"{S_MIN_POSTERIOR} meses desde el anterior, quedan más que los elegibles: la regla pide además edad mínima "
+                   f"({EDAD_MIN} meses de petróleo), base de W válida y ningún golpe a menos de {KM_LIMPIO:g} km en los "
+                   f"{VENTANA_PREVIA_POSTERIOR} meses previos. Los elegibles que entran en celdas con controles son menos "
+                   "que los elegibles (una celda sin controles suficientes sale entera, y los pozos sin bloque salen), y los "
+                   "tratados del ATT son menos que los de las celdas porque solo cuentan los que tienen dW medido en el "
+                   f"mes del golpe y el siguiente, en celdas con al menos {MIN_CONTROLES_CELDA} controles con dW. El mart "
+                   "guarda las cuentas de arriba, no cuánto saca cada filtro.", ""]
     lineas += ["**Lo que no dice:** las tendencias paralelas valen condicionadas al tiempo desde el golpe anterior y no se "
                "pueden probar después de g; los golpes posteriores caen donde el relleno es denso, así que los tratados "
                "están seleccionados; los eventos con menos de 8 meses desde el anterior no se estiman; el golpe es por "

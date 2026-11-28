@@ -2517,6 +2517,17 @@ def _claims_r1() -> list[Claim]:
                "{:+.1f}", tabla=T),
             _c(f"r1_{id_}_n@golpes_repetidos", W_R1, f + r"[+-]\d+,\d+ \| [+-]\d+,\d+ a [+-]\d+,\d+ \| " + N + r" \|", fila(parte, corte, "n_tratados"),
                0, tabla=T)]
+    # la frase de los cortes por orden, al lado del veredicto (Fable V1, punto 4): k = 2 y k >= 3 con su IC y sus golpes
+    por_orden = r"- Por orden del golpe \(sin veredicto\): k = 2 da "
+    for corte, previo, id_ in (("k=2", por_orden, "orden_2"), ("k>=3", por_orden + r"[+-]\d+,\d+ \(IC 95 %: [+-]\d+,\d+ a [+-]\d+,\d+; \d+ golpes\); k >= 3 da ", "orden_3_o_mas")):
+        out += [
+            _c(f"r1_frase_{id_}@golpes_repetidos", W_R1, previo + PM + r" \(IC", fila("orden", corte, "est"), 0.05, "{:+.1f}", tabla=T),
+            _c(f"r1_frase_{id_}_bajo@golpes_repetidos", W_R1, previo + r"[+-]\d+,\d+ \(IC 95 %: " + PM + r" a", fila("orden", corte, "ic_bajo"), 0.05,
+               "{:+.1f}", tabla=T),
+            _c(f"r1_frase_{id_}_alto@golpes_repetidos", W_R1, previo + r"[+-]\d+,\d+ \(IC 95 %: [+-]\d+,\d+ a " + PM + r"; ", fila("orden", corte, "ic_alto"),
+               0.05, "{:+.1f}", tabla=T),
+            _c(f"r1_frase_{id_}_n@golpes_repetidos", W_R1, previo + r"[+-]\d+,\d+ \(IC 95 %: [+-]\d+,\d+ a [+-]\d+,\d+; " + N + r" golpes\)",
+               fila("orden", corte, "n_tratados"), 0, tabla=T)]
 
     def cuenta(nombre: str) -> Callable:
         return lambda con: con.execute(f"select n_tratados from {T} where diseno = 'R1' and parte = 'cuenta' and corte = ?",
@@ -2943,7 +2954,7 @@ def _claims_siguiente_nivel() -> list[Claim]:
         ("site_rep_dos", S, "Leído después con dos colas, el placebo de fechas de Vista y de Pluspetrol da una brecha entera sobre "
                             "cero, y quedan <rdk:w> de <rdn:w>."),
         ("resumen_agua_cota", W_RESUMEN, "resiste la cota de Rambachan y Roth con Mbar = <m:i> y la serie"),
-        ("resumen_r1", W_RESUMEN, "Cada golpe posterior también la sube: +<r1:n> puntos (intervalo del 95%: +<r1lo:n> a +<r1hi:n>; <r1n:i> golpes;"),
+        ("resumen_r1", W_RESUMEN, "Un golpe posterior la sube +<r1:n> puntos, el mayor de los meses 0 y 1 (6 previos limpios, no 12; intervalo del 95%: +<r1lo:n> a +<r1hi:n>; <r1n:i> golpes;"),
         ("resumen_petroleo", W_RESUMEN, "es una huella; no resiste la cota de Rambachan y Roth ni con Mbar = <q1c:i>."),
         ("paper_tabla_d10", P, "| D10 | Corte de agua, media de los meses 6 a 12, con la serie cortada en la segunda fractura a menos de 1 km | "
                                "<d:n> pp | <lo:n> a <hi:n> | <nd:i> | tras D5, antes de su cifra |"),
@@ -2975,13 +2986,13 @@ def _claims_siguiente_nivel() -> list[Claim]:
         ("paper_holm", P, "Los <hk:i> diseños causales forman una familia ajustada con Holm: <hr:i> rechazan cero (D1, D2, D3, D5, D7, D10, D13 y R1; "
                           "D1 igual no sobrevive a su placebo) y los <hs:i> sin muestra entran con p = 1. De los <dk:i> intervalos de la descomposición, "
                           "<dz:i> excluyen cero sin ajuste y <dr:i> siguen excluyéndolo con Holm dentro de esa familia"),
-        ("readme_r1", R, "cada fractura posterior a menos de 1 km de un padre ya golpeado le sube el corte de agua +<r1:n> puntos (IC 95%: "
+        ("readme_r1", R, "una fractura posterior a menos de 1 km de un padre ya golpeado le sube el corte de agua +<r1:n> puntos, el mayor de los meses 0 y 1 como en D2, con 6 meses previos limpios en vez de 12 (IC 95%: "
                          "+<r1lo:n> a +<r1hi:n>; <r1n:i> golpes; regla fijada antes de calcularla,"),
-        ("site_r1", S, "cada fractura posterior a menos de 1 km de un padre ya golpeado le sube el corte de agua +<r1:n> puntos (IC 95 %: "
+        ("site_r1", S, "una fractura posterior a menos de 1 km de un padre ya golpeado le sube el corte de agua +<r1:n> puntos, el mayor de los meses 0 y 1 como en D2, con 6 meses previos limpios en vez de 12 (IC 95 %: "
                        "+<r1lo:n> a +<r1hi:n>; <r1n:i> golpes; regla fijada antes de calcularla;"),
         ("paper_tabla_r1", P, "| R1 | Corte de agua, cada fractura posterior a menos de 1 km de un padre ya golpeado | <r1:n> pp | <r1lo:n> a <r1hi:n> | "
                               "<r1n:i> | regla fijada antes |"),
-        ("paper_r1", P, "La suba es de +<r1:n> pp (IC 95%: +<r1lo:n> a +<r1hi:n>; <r1n:i> golpes), contra <h2:n> pp del primer golpe,"),
+        ("paper_r1", P, "La suba es de +<r1:n> pp (IC 95%: +<r1lo:n> a +<r1hi:n>; <r1n:i> golpes), el mayor de los meses 0 y 1 como en D2, con 6 meses previos limpios en vez de 12, contra <h2:n> pp del primer golpe,"),
         ("paper_i4", P, "La permutación de las etiquetas dentro de cada celda de D2 (I4) da p = <i4p:n>, el mínimo con <i4r:i> "
                         "permutaciones; entre los percentiles 2,5 y 97,5 su distribución nula va de <i4lo:n> a <i4hi:n> pp, centrada en cero, "
                         "contra <i4v:n> la real. Reemplaza como prueba a la permutación por estratos de bloque, año y edad, en la que solo se "
@@ -5151,6 +5162,7 @@ CLAIMS: list[Claim] = [
 
 # Numeros de README.md que son parte de una definicion y no un resultado: cada uno es una frase, no un numero suelto.
 README_DEFINICIONALES: tuple[str, ...] = (
+    r"el mayor de los meses 0 y 1 como en D2, con 6 meses previos limpios en vez de 12",  # R1 mide como D2 con una ventana previa de 6 meses, no 12 (la regla 0670d9c)
     r"datos-crudos-2026-11-23",  # el nombre de la release con los archivos crudos, no una cifra
     r"paquete HonestDiD 0\.2\.8 de R",  # la version del paquete del contraste, no una cifra
     r"los de esta fila, E y E2",  # los disenos del contraste: el nombre de E2, no una cifra
@@ -5279,6 +5291,7 @@ LIMITES_DEFINICIONALES: tuple[str, ...] = (
 )
 
 RESUMEN_DEFINICIONALES: tuple[str, ...] = (
+    r"el mayor de los meses 0 y 1 \(6 previos limpios, no 12",  # R1 mide como D2 con una ventana previa de 6 meses, no 12 (la regla 0670d9c)
     r"En los meses 10 a 12",
     r"en el mayor de los meses 0 y 1",
     r"la media de los meses 0 y 1",
@@ -5401,6 +5414,7 @@ PAPER_DEF_B: tuple[str, ...] = (
 )
 
 PAPER_DEF_C: tuple[str, ...] = (
+    r"el mayor de los meses 0 y 1 como en D2, con 6 meses previos limpios en vez de 12",  # R1 mide como D2 con una ventana previa de 6 meses, no 12 (la regla 0670d9c)
     r"a menos de 1 km",  # el golpe que define al padre y la serie cortada de D10 (KM_TRATADO): una distancia de diseno
     r"IC 95%",  # el nivel de los intervalos, en el encabezado de la tabla
     r"paquete HonestDiD 0\.2\.8 de R",  # la version del paquete del contraste, no una cifra

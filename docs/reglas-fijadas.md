@@ -2,7 +2,7 @@
 
 Este repositorio es una copia con una historia propia y resumida: el historial de trabajo no se publica, y los commits que se citan no están en esta copia. Las cifras y los textos citan, sin embargo, el commit en que se fijó cada regla. Este archivo conserva, para cada commit citado, su fecha en UTC, su asunto, los archivos que tocó y el texto que agregó, de modo que se pueda leer la regla tal como se escribió y comprobar el orden de las fechas sin el historial. El historial completo se comparte a pedido.
 
-Cómo se armó: `git log` y `git show` de cada commit citado en el README, los docs, la wiki y el código del repositorio de trabajo (46 commits; 36 se citan en esta copia fuera de este archivo y 10 solo en documentos de trabajo que no se publican), ordenados por fecha. Es una lectura mecánica: para los commits que fijan una regla (asunto con «regla», «fijada», «antes de calcular» o «aclaración») se copia el texto que agregaron, hasta 60 líneas por archivo y 3 archivos, sin los archivos generados (datos, wiki, sitio, PDF) ni el plan de trabajo, que no se publica; las dos reglas de la cota condicional (`de19052` y su enmienda `55a709a`) se copian enteras, porque sus primeras 60 líneas dejaban afuera las puertas de la validación y una frase que el texto no siguió; el commit de las reglas de D a J muestra completos sus cinco archivos de `pipeline/`, uno por regla, y no sus tests. Las reglas de `06f7720` y `b1479a8` se copian completas, sin el tope de 60 líneas. Los demás commits citados solo listan fecha, asunto y archivos. La línea «primer commit posterior que toca los mismos archivos» da el primer commit, sin contar merges, que desciende del citado y cambia alguno de sus archivos (`git log --ancestry-path --no-merges`): dice cuánto tiempo pasó entre la regla y el código que vino después, a veces minutos, y no prueba cuándo se calculó cada cifra. Los merges sin cambios propios no tienen esa línea. Dos notas agregadas a mano, marcadas así, registran esa frase y por qué está `2ffa2ef`, que no fija una regla.
+Cómo se armó: `git log` y `git show` de cada commit citado en el README, los docs, la wiki y el código del repositorio de trabajo (48 commits; 38 se citan en esta copia fuera de este archivo y 10 solo en documentos de trabajo que no se publican), ordenados por fecha. Es una lectura mecánica: para los commits que fijan una regla (asunto con «regla», «fijada», «antes de calcular» o «aclaración») se copia el texto que agregaron, hasta 60 líneas por archivo y 3 archivos, sin los archivos generados (datos, wiki, sitio, PDF) ni el plan de trabajo, que no se publica; las dos reglas de la cota condicional (`de19052` y su enmienda `55a709a`) se copian enteras, porque sus primeras 60 líneas dejaban afuera las puertas de la validación y una frase que el texto no siguió; el commit de las reglas de D a J muestra completos sus cinco archivos de `pipeline/`, uno por regla, y no sus tests. Las reglas de `06f7720` y `b1479a8` se copian completas, sin el tope de 60 líneas. Los demás commits citados solo listan fecha, asunto y archivos. La línea «primer commit posterior que toca los mismos archivos» da el primer commit, sin contar merges, que desciende del citado y cambia alguno de sus archivos (`git log --ancestry-path --no-merges`): dice cuánto tiempo pasó entre la regla y el código que vino después, a veces minutos, y no prueba cuándo se calculó cada cifra. Los merges sin cambios propios no tienen esa línea. Dos notas agregadas a mano, marcadas así, registran esa frase y por qué está `2ffa2ef`, que no fija una regla.
 
 ## `94580fd` · 2026-11-15 07:30 UTC
 
@@ -3261,6 +3261,185 @@ Texto agregado en `pipeline/cota_rr_contraste.py`:
 #    quiebre_condicional sobre el beta y la Sigma de la entrada. Para D1 y D2 tienen que dar los de mart_cota_rr_condicional,
 #    hasta el paso de su grilla; si no dan, no se corre R.
 
+~~~
+
+## `0670d9c` · 2026-11-28 16:40 UTC
+
+**Asunto:** R1: regla de golpes repetidos fijada antes de calcular
+
+**Archivos:** `pipeline/golpes_repetidos.py`
+
+**Primer commit posterior que toca los mismos archivos:** `99ed77a` · 2026-11-28 16:41 UTC · R1: ACLARACION 1 de la regla (decisiones de construccion, antes de calcular; ninguna cifra vista)
+
+Texto agregado en `pipeline/golpes_repetidos.py`:
+
+~~~
+"""Golpes repetidos (R1): cada golpe posterior de un padre como su propio evento, con controles de la misma historia.
+
+Se corre despues de pipeline.causal_exposicion:  uv run python -m pipeline.golpes_repetidos
+
+Las reglas de este modulo se citan tal como se escribieron: "este commit" es el commit en que se fijo la regla de abajo. Su
+SHA, la fecha y el texto estan en docs/reglas-fijadas.md (lo agrega el carril de textos, T) y en la pagina
+wiki/hallazgos/golpes_repetidos.md que genera el modulo ("regla fijada en <sha> antes de calcular").
+
+REGLA FIJADA ANTES DE CALCULAR (2026-11-28, carril LR, paso R1 del mapa del Estratega, docs/orquestacion/mapa.md). Este
+commit trae solo la regla, las constantes y el veredicto; no se calculo ninguna cuenta de golpes posteriores, ningun efecto
+ni ningun p de R1. Si algo resulta ambiguo al construirlo, se corrige en un commit nuevo que lo diga (un parrafo
+"ACLARACION", como en pipeline.causal_exposicion para D14), nunca despues de ver una cifra.
+
+Por que R1. D2 estima el efecto del PRIMER golpe de un padre (un hijo fracturado a menos de 1 km); D5 sigue ese primer golpe
+mes a mes; D10 corta la serie de D5 en el segundo golpe y responde si el efecto del primero persiste cuando se saca el
+siguiente. Ninguno estima el efecto DEL segundo golpe: por la ventana previa limpia de D2 (ningun golpe a 2 km en los 12
+meses antes de g), todo golpe posterior queda fuera de todos los disenos del repositorio. R1 trata cada golpe posterior como
+un evento propio, con su cohorte, sus celdas y sus controles, y los controles son padres con la misma historia: ya golpeados
+antes, con el ultimo golpe el mismo numero de meses atras. Es la logica de un tratamiento repetido y no absorbente: comparar
+un pozo cuyo tratamiento cambia con pozos que tuvieron la misma trayectoria de tratamiento hasta ese mes y todavia no
+cambiaron. No verificado: el repositorio solo cita a de Chaisemartin y D'Haultfoeuille (2020, AER,
+docs/revision-independiente.md); su trabajo posterior sobre tratamientos no absorbentes no se leyo, asi que esta regla describe
+el diseno propio de R1 y no dice que implemente ese estimador.
+
+Todo reutiliza pipeline.causal, pipeline.causal_profundo y pipeline.causal_exposicion sin tocarlos: universo, golpes, W, dW,
+bloques, sorteos (los W de D3 extendidos con extender_pesos, como D4, D5 y D10), causal.rompe y causal._ic. Las constantes
+heredadas se importan, no se reescriben.
+
+1. Lo que se conocia al fijarla. D2 (13,8 con 447 tratados), D5 (142 de 341 tratados reciben otro golpe a menos de 2 km en
+   los meses 2 a 12), D10 (62 de 341 a 1 km; media tardia +10,5, "persiste") y D14 ("sin muestra"). No se conocia ninguna
+   cuenta de golpes posteriores, ningun efecto y ningun p de R1.
+
+2. Evento. Un golpe del padre i en el mes t es km_min[i, t] < KM_TRATADO. Los eventos se arman en orden de tiempo desde el
+   primer mes de petroleo del padre: un mes de golpe t abre un evento nuevo cuando el padre no tiene evento anterior, o cuando
+   t - g_prev >= S_CENSURA, con g_prev el mes de su evento anterior; si no, pertenece al evento anterior. El orden k de un
+   evento es 1, 2, 3... en esa secuencia. s = g_k - g_(k-1) son los meses desde el evento anterior.
+
+3. Tratado (R1). Un evento de orden k >= 2 en el mes g con: s >= S_MIN_POSTERIOR = 8 (asi la ventana de base g - 6 a g - 4
+   empieza en g_prev + 2 o despues, tras los meses de resultado del evento anterior, g_prev y g_prev + 1); edad en g >=
+   EDAD_MIN; base de W valida (media de W en g - 6 a g - 4 con al menos MIN_MESES_W_BASE meses); ningun golpe a menos de
+   KM_LIMPIO en [g - 6, g - 1] (VENTANA_PREVIA_POSTERIOR = 6, los meses de la base y los previos; los 12 de D2 pedirian
+   s >= 14). Los eventos de orden >= 2 con s de 2 a 7 se cuentan y se publican, no se estiman (su base se solapa con los
+   meses de resultado del evento anterior).
+
+4. Bandas de tiempo desde el golpe anterior. BANDAS_S = ((8, 12), (13, 24), (25, None)) meses, cerradas en los dos extremos;
+   None es abierta.
+
+5. Controles de una celda. Celda = (g, grupo de edad por CORTES_EDAD, banda de s). Un control es un padre j != i con al menos
+   un evento anterior, cuyo ultimo evento antes de g cae en g - s_j (s_j = g menos el mes de su ultimo evento, el tiempo
+   desde su propio ultimo golpe) con s_j en la misma banda, edad en g >= EDAD_MIN, base de W valida en g y ningun golpe a
+   menos de KM_LIMPIO en [g - 6, g + H_CORTO]. Los padres aun no golpeados y los nunca golpeados no son controles: les falta
+   el golpe previo, y su decaimiento (D10: de +18 a +9 en 12 meses) romperia las tendencias paralelas. Una celda entra con
+   MIN_CONTROLES_CELDA controles con dW.
+
+6. Resultado y estimando. dW como en D2 (k = 0): el mayor W de los meses g y g + 1 menos la media de la base, en puntos
+   porcentuales. ATT_R1 = media sobre celdas de (media de dW de los tratados menos media de dW de los controles), pesada por
+   tratados (como D2). IC 95 %: bootstrap de percentiles por bloques de 5 km, con los sorteos de D3 extendidos con
+   extender_pesos (los pozos que se quedan sin bloque salen y se cuentan, como en D4, D5 y D10).
+
+7. Placebo (tendencia previa). En las mismas celdas: la media sobre e = -3, -2, -1 de W(g + e) menos la media de la base,
+   tratados menos controles. Rompe con la regla de causal.md: el IC excluye cero y |valor| >= UMBRAL_AGUA_PP.
+
+8. Veredicto (`veredicto_r1(n, placebo_rompe, bajo, alto, att_d2)`, en este orden):
+   * "sin muestra" si n (tratados con dW en celdas con controles) < MIN_TRATADOS_D5 (200, el minimo de las series dinamicas
+     D5 y D10; se mantiene, no se baja: D2 y D14 usan 300, las series dinamicas 200, y solo los cortes sin veredicto y las
+     bandas bajan mas). Resultado esperado, solo con cuentas ya publicadas: de los 341 tratados de D5, 62 reciben un segundo
+     golpe a 1 km en los meses 2 a 12 (exposicion.md, D10), menos todavia con s >= 8 y [g - 6, g - 1] limpio; los golpes
+     posteriores de otros padres suman, pero los controles necesitan su propio golpe anterior en la misma banda y 13 meses
+     limpios, y D1b (43 de 200) y D14 (114 de 300) se quedaron cortos en el mismo relleno denso. "sin muestra" es el
+     resultado probable: es un resultado planeado y terminado (el punto 9 publica igual las cuentas), nunca una falla a
+     arreglar;
+   * V_PLACEBO si el placebo rompe;
+   * V_R1_REPITE = "se repite en cada golpe" si el IC bajo de ATT_R1 > UMBRAL_AGUA_PP;
+   * V_R1_NO_REPITE = "no se repite" si el IC incluye cero y el IC alto < FRACCION_CURA x att_d2, con att_d2 el ATT_W de D2
+     leido de mart_causal_veredicto en la corrida (nunca escrito a mano);
+   * V_NO_FIRME en otro caso.
+
+9. Publicado sin veredicto. (a) La serie dinamica: dW(e) para e en E_D5 de los tratados de R1, con controles limpios a
+   KM_LIMPIO en [g - 6, g + H_D5], saliendo cada tratado de la serie desde su evento siguiente (el corte de D10 a 1 km, con
+   s >= S_CENSURA). (b) ATT_R1 por orden (k = 2; k >= 3) y por banda de s. (c) Cuentas: todos los eventos de orden >= 2; los
+   de s de 2 a 7; los elegibles; los que quedan en celdas con controles; los pozos que salen por no tener bloque. (d) Junto
+   a ATT_R1, el ATT_W de D2 con el que se compara.
+
+10. Pruebas multiples. R1 suma una hipotesis a pipeline.inferencia.FAMILIA_CONFIRMATORIA: la fila `diseno` = "R1" de
+    mart_golpes_repetidos_veredicto. k = len(FAMILIA_CONFIRMATORIA) sube en uno; eso puede cambiar el p de Holm de los otros
+    disenos, y queda fijado aca, antes de toda cifra. Las filas (a) a (d) no estan en la familia.
+
+11. Lo que no dice. Las tendencias paralelas son condicionales al tiempo desde el golpe anterior y no se pueden probar despues
+    de g; los golpes posteriores caen donde el relleno es denso (los tratados estan seleccionados); los eventos con s de 2 a 7
+    no se estiman; el golpe es por distancia de boca de pozo, no por distancia lateral (D14 y trayectorias.md).
+
+12. Marts y pagina. `mart_golpes_repetidos` (series y cortes, columna `diseno`) y `mart_golpes_repetidos_veredicto` (una fila
+    "R1", con las columnas de causal_exposicion.COLS_VEREDICTO), cada uno escrito con su nombre literal en `_escribir`;
+    pagina wiki/hallazgos/golpes_repetidos.md, generada por el modulo, que cita el SHA de este commit ("regla fijada en
+    <sha> antes de calcular").
+
+13. Si algo resulta ambiguo al construirlo, se corrige en un commit nuevo que lo diga (un parrafo "ACLARACION"), nunca
+    despues de ver una cifra.
+"""
+from __future__ import annotations
+
+from pipeline.causal import (EDAD_MIN, H_CORTO, KM_LIMPIO, KM_TRATADO, MIN_CONTROLES_CELDA, MIN_MESES_W_BASE, UMBRAL_AGUA_PP,
+                             V_NO_FIRME, V_PLACEBO, V_SIN_MUESTRA)
+from pipeline.causal_exposicion import S_CENSURA
+from pipeline.causal_profundo import E_D5, FRACCION_CURA, H_D5, MIN_TRATADOS_D5
+
+# heredado sin cambio (se importa arriba, nunca se reescribe)
+REGLA_HEREDADA = {"KM_TRATADO": KM_TRATADO, "KM_LIMPIO": KM_LIMPIO, "EDAD_MIN": EDAD_MIN, "H_CORTO": H_CORTO,
+                  "MIN_CONTROLES_CELDA": MIN_CONTROLES_CELDA, "MIN_MESES_W_BASE": MIN_MESES_W_BASE,
+                  "UMBRAL_AGUA_PP": UMBRAL_AGUA_PP, "E_D5": E_D5, "H_D5": H_D5, "MIN_TRATADOS_D5": MIN_TRATADOS_D5,
+                  "FRACCION_CURA": FRACCION_CURA, "S_CENSURA": S_CENSURA}
+
+# ---- regla fijada (no cambiar despues de ver cifras)
+S_MIN_POSTERIOR = 8                   # meses minimos desde el evento anterior para estimar (base despues de g_prev + 1)
+VENTANA_PREVIA_POSTERIOR = 6          # meses previos a g sin golpe a KM_LIMPIO (la base y los previos); D2 pide 12
+BANDAS_S = ((8, 12), (13, 24), (25, None))   # meses desde el golpe anterior, cerradas en los dos extremos; None es abierta
+E_PLACEBO = (-3, -2, -1)              # meses del placebo de tendencia previa
+DISENO_R1 = "R1"                      # la fila de mart_golpes_repetidos_veredicto y de FAMILIA_CONFIRMATORIA
+
+V_R1_REPITE = "se repite en cada golpe"
+V_R1_NO_REPITE = "no se repite"
+
+
+def veredicto_r1(n: int, placebo_rompe: bool, bajo: float, alto: float, att_d2: float) -> str:
+    """Veredicto de R1, en el orden de la regla. n: tratados con dW en celdas con controles; bajo y alto: el IC de ATT_R1;
+    att_d2: el ATT_W de D2 leido de mart_causal_veredicto en la corrida."""
+    if n < MIN_TRATADOS_D5:
+        return V_SIN_MUESTRA
+    if placebo_rompe:
+        return V_PLACEBO
+    if bajo > UMBRAL_AGUA_PP:
+        return V_R1_REPITE
+    if bajo <= 0 <= alto and alto < FRACCION_CURA * att_d2:
+        return V_R1_NO_REPITE
+    return V_NO_FIRME
+~~~
+
+## `99ed77a` · 2026-11-28 16:41 UTC
+
+**Asunto:** R1: ACLARACION 1 de la regla (decisiones de construccion, antes de calcular; ninguna cifra vista)
+
+**Archivos:** `pipeline/golpes_repetidos.py`
+
+**Primer commit posterior que toca los mismos archivos:** `b3e979e` · 2026-11-28 16:44 UTC · R1: constructor de eventos, celdas con controles de la misma historia, estimador y pagina, sobre datos sinteticos
+
+Texto agregado en `pipeline/golpes_repetidos.py`:
+
+~~~
+
+ACLARACION 1 (antes de escribir el codigo que calcula; no se vio ninguna cifra de R1). Decisiones de construccion que la
+regla dejaba abiertas, sin cambiar nada de lo fijado arriba:
+  a. Eventos (punto 2). Solo cuentan los golpes desde el primer mes de petroleo del padre (`primer`); los anteriores se
+     ignoran. El mes g de un evento es el de su primer mes de golpe. El evento de orden 1 no tiene s.
+  b. "Ultimo evento antes de g" (punto 5) es el ultimo evento con mes estrictamente menor que g. Como la ventana limpia del
+     control incluye g - 6 a g + H_CORTO, ese evento cae en g - 7 o antes, y la banda de s_j lo exige igual (s_j >= 8).
+  c. Placebo (punto 7). Es la media sobre e = -3, -2, -1 de tres estimaciones por mes (tratados menos controles de W(g + e)
+     menos la media de la base, en las celdas y con los sorteos del punto 6), promediadas sorteo por sorteo con
+     causal_profundo.media_resultados, como D10 promedia sus meses tardios; su n es el menor de los tres.
+  d. n del veredicto (punto 8). Los tratados con dW (k = 0) en celdas con al menos MIN_CONTROLES_CELDA controles con dW: el
+     `n_tratados` de causal_profundo.estimar_valores.
+  e. Un pozo con varios eventos tratados entra una vez por evento, cada uno en su propia celda (g, grupo, banda); el
+     bootstrap pesa por pozo, no por evento.
+  f. Serie (punto 9a). Celdas con H = H_D5 (controles limpios a KM_LIMPIO en [g - 6, g + H_D5]); cada tratado sale desde el
+     primer mes e con S_CENSURA <= e <= H_D5 y km_min < KM_TRATADO (causal_exposicion.mes_censura), igual que D10.
+  g. Cortes (punto 9b). Orden k = 2 y k >= 3, y cada banda de s: las celdas de ATT_R1 con solo los tratados del corte
+     (causal_profundo.celdas_por_mascara, mismos controles, mismos sorteos); sin veredicto.
 ~~~
 
 ## Cómo agregar una entrada

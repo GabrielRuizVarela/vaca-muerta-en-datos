@@ -81,7 +81,7 @@ def test_recontar_imprime_la_cuenta_del_encabezado():
     en_el_encabezado = re.search(
         rne.ENCABEZADO_CUENTA, ARCHIVO.read_text(encoding="utf-8")
     )
-    assert nums == tuple(int(g) for g in en_el_encabezado.groups()) == (46, 36, 10)
+    assert nums == tuple(int(g) for g in en_el_encabezado.groups()) == (48, 38, 10)
 
 
 def test_insertar_pone_la_entrada_en_su_lugar_y_no_toca_el_resto():

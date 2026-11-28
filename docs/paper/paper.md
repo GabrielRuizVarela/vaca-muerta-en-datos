@@ -161,7 +161,7 @@ La regla se fijó antes de calcular D10, después de ver D5.
 
 **R1.** Un segundo golpe también sube el corte de agua.
 D2 mide la primera fractura de cada padre; R1 trata cada fractura posterior a menos de 1 km de un padre ya golpeado como un evento propio y lo compara con padres de la misma historia.
-La suba es de +9,6 pp (IC 95%: +3,7 a +15,0; 408 golpes), contra 13,8 pp del primer golpe, y el placebo de los meses previos no se separa de cero.
+La suba es de +9,6 pp (IC 95%: +3,7 a +15,0; 408 golpes), el mayor de los meses 0 y 1 como en D2, con 6 meses previos limpios en vez de 12, contra 13,8 pp del primer golpe, y el placebo de los meses previos no se separa de cero.
 La regla se fijó antes de calcular R1; el detalle está en [`golpes_repetidos.md`](../../wiki/hallazgos/golpes_repetidos.md).
 
 **D6.** La suba depende de YPF.

@@ -82,6 +82,11 @@ El contrato:
    Carril LR, R1-run (lane/r1-corrida): `wiki/hallazgos/golpes_repetidos.md` entra a la foto con sus cifras (la corrida de pipeline.golpes_repetidos,
    regla fijada en 0670d9c); `wiki/hallazgos/inferencia.md` se rehizo en la foto solo porque R1 entra a la familia confirmatoria (k de 19 a 20,
    Holm de 7 de 19 a 8 de 20, y la fila de R1 con su p).
+   Otra excepción declarada (F-V1, regeneración de #243): `wiki/hallazgos/golpes_repetidos.md` se rehizo con el generador de #243, que suma
+   una nota sobre el nombre «R1» (no es el CRUCE_R1 de bloques), la línea de qué mide el ATT (6 meses previos limpios contra 12 de D2), la
+   línea del corte por orden del golpe (k = 2 y k >= 3, que repite cifras del corte de abajo con signo) y el párrafo de por qué las cuentas no
+   se restan; las cifras salen de la corrida, no cambia ninguna cifra medida. `wiki/hallazgos/inferencia.md` nombra a R1 en el párrafo de la
+   familia, con el SHA 0670d9c de su regla; la tabla no cambia (k = 20, 8 rechazos).
 
 Para rehacer la foto (solo si cambia la base): `python tests/test_deslop_numeros.py --congelar <ref-git>`.
 Para rehacer solo las páginas cuyas cifras cambian a propósito: `python tests/test_deslop_numeros.py --refotear <ruta> [<ruta> ...]`.
