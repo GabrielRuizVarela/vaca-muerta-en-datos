@@ -2718,7 +2718,7 @@ def _claims_siguiente_nivel() -> list[Claim]:
         sin_cuenca(con)
         ids = {r[0] for r in con.execute(f"select id from {TH} where familia = 'confirmatoria' and rechaza").fetchall()}
         d1 = con.execute(f"select veredicto from {TH} where familia = 'confirmatoria' and id = 'D1'").fetchone()[0]
-        return len(ids) if ids == {"D1", "D2", "D3", "D5", "D7", "D10", "D13"} and d1 == "no sobrevive a su placebo" else nan
+        return len(ids) if ids == {"D1", "D2", "D3", "D5", "D7", "D10", "D13", "R1"} and d1 == "no sobrevive a su placebo" else nan
 
     def desc(sql: str) -> Callable:
         return lambda con: con.execute(f"select {sql} from {TH} where familia = 'descomposicion'").fetchone()[0]
@@ -2833,8 +2833,18 @@ def _claims_siguiente_nivel() -> list[Claim]:
            "r14": (0, exposicion("RAMA_TRATADO_M"), ""), "rc14": (0, exposicion("RAMA_CONTROL_M"), ""),
            "a0": (0, exposicion("ANIOS_RAMA", 0), ""), "a1": (0, exposicion("ANIOS_RAMA", 1), "")}
     D14["d14n2"] = D14["d14n"]
+    # R1 (golpes repetidos): las cifras de las frases que citan su veredicto; nan si ya no dice "se repite en cada golpe"
+    TR1 = "mart_golpes_repetidos_veredicto"
+
+    def r1(col: str) -> Callable:
+        def f(con):
+            v, x = con.execute(f"select veredicto, {col} from {TR1} where diseno = 'R1'").fetchone()
+            return x if v == "se repite en cada golpe" else nan
+        return f
+
+    R1 = {"r1": (1, r1("valor"), TR1), "r1lo": (1, r1("ic_bajo"), TR1), "r1hi": (1, r1("ic_alto"), TR1), "r1n": (0, r1("n_tratados"), TR1)}
     slots = {"q1": D1, "m": UNO, **MEDIA, **MES1, **D10, **CENS, **D10_2, **E, **AGUA_MES, **TABLA, **PRUEBAS, **HOLM, **D13,
-             **PERM, **E2, **D14, **COND, **REP, **CONTRASTE}
+             **PERM, **E2, **D14, **COND, **REP, **CONTRASTE, **R1}
     FMT = {0: ("{:.0f}", 0.5), 1: ("{:.1f}", 0.05), 2: ("{:.2f}", 0.005), 4: ("{:.4f}", 0.00005)}
 
     frases = [
@@ -2932,8 +2942,8 @@ def _claims_siguiente_nivel() -> list[Claim]:
         ("site_rep", S, "la brecha del mes 1 se replica en <rk:w> de <rn:w> operadores. En Tecpetrol y en Pan American Energy no,"),
         ("site_rep_dos", S, "Leído después con dos colas, el placebo de fechas de Vista y de Pluspetrol da una brecha entera sobre "
                             "cero, y quedan <rdk:w> de <rdn:w>."),
-        ("resumen_agua_cota", W_RESUMEN, "resiste la cota de Rambachan y Roth con Mbar = <m:i> (con la prueba condicional, la media de los meses 0 y 1 se "
-                                     "rompe en <qc:n>) y la serie"),
+        ("resumen_agua_cota", W_RESUMEN, "resiste la cota de Rambachan y Roth con Mbar = <m:i> y la serie"),
+        ("resumen_r1", W_RESUMEN, "Cada golpe posterior también la sube: +<r1:n> puntos (intervalo del 95%: +<r1lo:n> a +<r1hi:n>; <r1n:i> golpes;"),
         ("resumen_petroleo", W_RESUMEN, "es una huella; no resiste la cota de Rambachan y Roth ni con Mbar = <q1c:i>."),
         ("paper_tabla_d10", P, "| D10 | Corte de agua, media de los meses 6 a 12, con la serie cortada en la segunda fractura a menos de 1 km | "
                                "<d:n> pp | <lo:n> a <hi:n> | <nd:i> | tras D5, antes de su cifra |"),
@@ -2962,9 +2972,16 @@ def _claims_siguiente_nivel() -> list[Claim]:
         ("paper_pruebas", P, "Las pruebas del libro suman <ptot:i>: <phip:i> hipótesis con umbral fijo, <prob:i> subconjuntos de "
                              "robustez que se publican aunque debiliten el resultado, <pdesc:i> intervalos de la descomposición, <phij:i> "
                              "intervalos descriptivos del lado del hijo y <pblq:i> intervalos por bloques que no son hipótesis."),
-        ("paper_holm", P, "Los <hk:i> diseños causales forman una familia ajustada con Holm: <hr:i> rechazan cero (D1, D2, D3, D5, D7, D10 y D13; "
+        ("paper_holm", P, "Los <hk:i> diseños causales forman una familia ajustada con Holm: <hr:i> rechazan cero (D1, D2, D3, D5, D7, D10, D13 y R1; "
                           "D1 igual no sobrevive a su placebo) y los <hs:i> sin muestra entran con p = 1. De los <dk:i> intervalos de la descomposición, "
                           "<dz:i> excluyen cero sin ajuste y <dr:i> siguen excluyéndolo con Holm dentro de esa familia"),
+        ("readme_r1", R, "cada fractura posterior a menos de 1 km de un padre ya golpeado le sube el corte de agua +<r1:n> puntos (IC 95%: "
+                         "+<r1lo:n> a +<r1hi:n>; <r1n:i> golpes; regla fijada antes de calcularla,"),
+        ("site_r1", S, "cada fractura posterior a menos de 1 km de un padre ya golpeado le sube el corte de agua +<r1:n> puntos (IC 95 %: "
+                       "+<r1lo:n> a +<r1hi:n>; <r1n:i> golpes; regla fijada antes de calcularla;"),
+        ("paper_tabla_r1", P, "| R1 | Corte de agua, cada fractura posterior a menos de 1 km de un padre ya golpeado | <r1:n> pp | <r1lo:n> a <r1hi:n> | "
+                              "<r1n:i> | regla fijada antes |"),
+        ("paper_r1", P, "La suba es de +<r1:n> pp (IC 95%: +<r1lo:n> a +<r1hi:n>; <r1n:i> golpes), contra <h2:n> pp del primer golpe,"),
         ("paper_i4", P, "La permutación de las etiquetas dentro de cada celda de D2 (I4) da p = <i4p:n>, el mínimo con <i4r:i> "
                         "permutaciones; entre los percentiles 2,5 y 97,5 su distribución nula va de <i4lo:n> a <i4hi:n> pp, centrada en cero, "
                         "contra <i4v:n> la real. Reemplaza como prueba a la permutación por estratos de bloque, año y edad, en la que solo se "
@@ -5341,7 +5358,7 @@ PAPER_SECCIONES: dict[str, tuple[str | None, str | None]] = {
 
 # Comunes a las cuatro secciones: los nombres de los disenos (D2, D11a, E2, I4) y de los titulos numerados no son cifras.
 PAPER_DEF_COMUN: tuple[str, ...] = (
-    r"\b[DEI]\d+[a-z]?\b",
+    r"\b[DEIR]\d+[a-z]?\b",
     r"(?m)^#{2,3} \d+(?:\.\d+)?\.? ",
     r"percentiles 2,5 y 97,5",
 )

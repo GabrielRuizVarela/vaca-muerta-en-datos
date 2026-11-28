@@ -67,7 +67,7 @@ Hubo desvíos, y cada página los declara: dos arreglos de implementación en el
 - *Fijado después, fuera de la familia de Holm:* la permutación dentro de las celdas de D2 (I4), tras ver la permutación por estratos, con la regla escrita antes de calcularla (commit `19415b3`).
 - *Fijado después, fuera de la familia de Holm:* la permutación por pad padre dentro de las celdas de D2 (I5), tras ver I4, con la regla escrita antes de calcularla (commit `052ee98`).
 
-Las pruebas del libro suman 193: 17 hipótesis con umbral fijo, 13 subconjuntos de robustez que se publican aunque debiliten el resultado, 141 intervalos de la descomposición, 9 intervalos descriptivos del lado del hijo y 13 intervalos por bloques que no son hipótesis. No entran en esa cuenta los diseños causales, con sus placebos y cortes, ni las escalas de bloques ni las permutaciones de D2: se cuentan aparte en [`inferencia.md`](../../wiki/hallazgos/inferencia.md). Los 19 diseños causales forman una familia ajustada con Holm: 7 rechazan cero (D1, D2, D3, D5, D7, D10 y D13; D1 igual no sobrevive a su placebo) y los 9 sin muestra entran con p = 1. De los 141 intervalos de la descomposición, 90 excluyen cero sin ajuste y 36 siguen excluyéndolo con Holm dentro de esa familia ([`inferencia.md`](../../wiki/hallazgos/inferencia.md)). D3 entra con el agua por día producido, la cifra que usa su veredicto; la familia lo leía con el agua por día calendario, y el cambio se fijó en el commit `19415b3`, después de ver ese p. La permutación de las etiquetas dentro de cada celda de D2 (I4) da p = 0,0005, el mínimo con 2.000 permutaciones; entre los percentiles 2,5 y 97,5 su distribución nula va de -2,3 a 2,4 pp, centrada en cero, contra 13,8 la real. Reemplaza como prueba a la permutación por estratos de bloque, año y edad, en la que solo se mezclaba el 8,0% de las observaciones y cuya distribución nula no estaba centrada en cero. Repartida por pad padre (I5), con los pozos de un mismo pad juntos, el p sigue en el mínimo (0,0005), pero la nula ya no está centrada en cero: entre los percentiles 2,5 y 97,5 va de 3,2 a 9,5 pp, con media 6,4, porque solo se mezcla el 38,5% de las observaciones; 13,8 queda por encima de toda esa franja. Como la permutación por estratos, es una prueba débil y se lee así.
+Las pruebas del libro suman 193: 17 hipótesis con umbral fijo, 13 subconjuntos de robustez que se publican aunque debiliten el resultado, 141 intervalos de la descomposición, 9 intervalos descriptivos del lado del hijo y 13 intervalos por bloques que no son hipótesis. No entran en esa cuenta los diseños causales, con sus placebos y cortes, ni las escalas de bloques ni las permutaciones de D2: se cuentan aparte en [`inferencia.md`](../../wiki/hallazgos/inferencia.md). Los 20 diseños causales forman una familia ajustada con Holm: 8 rechazan cero (D1, D2, D3, D5, D7, D10, D13 y R1; D1 igual no sobrevive a su placebo) y los 9 sin muestra entran con p = 1. De los 141 intervalos de la descomposición, 90 excluyen cero sin ajuste y 36 siguen excluyéndolo con Holm dentro de esa familia ([`inferencia.md`](../../wiki/hallazgos/inferencia.md)). D3 entra con el agua por día producido, la cifra que usa su veredicto; la familia lo leía con el agua por día calendario, y el cambio se fijó en el commit `19415b3`, después de ver ese p. La permutación de las etiquetas dentro de cada celda de D2 (I4) da p = 0,0005, el mínimo con 2.000 permutaciones; entre los percentiles 2,5 y 97,5 su distribución nula va de -2,3 a 2,4 pp, centrada en cero, contra 13,8 la real. Reemplaza como prueba a la permutación por estratos de bloque, año y edad, en la que solo se mezclaba el 8,0% de las observaciones y cuya distribución nula no estaba centrada en cero. Repartida por pad padre (I5), con los pozos de un mismo pad juntos, el p sigue en el mínimo (0,0005), pero la nula ya no está centrada en cero: entre los percentiles 2,5 y 97,5 va de 3,2 a 9,5 pp, con media 6,4, porque solo se mezcla el 38,5% de las observaciones; 13,8 queda por encima de toda esa franja. Como la permutación por estratos, es una prueba débil y se lee así.
 
 ## 4. Resultados
 
@@ -137,8 +137,9 @@ Cada fila lleva su rótulo: la regla de D2 se fijó antes de calcular ninguna ci
 | D9 | Corte de agua en Wyoming, sin muestra | 6,7 pp | -0,7 a 13,4 | 38 | tras D2 y D7, antes del agua de la cuenca |
 | D10 | Corte de agua, media de los meses 6 a 12, con la serie cortada en la segunda fractura a menos de 1 km | 10,5 pp | 6,8 a 15,4 | 241 | tras D5, antes de su cifra |
 | D14 | Corte de agua con el golpe por distancia entre ramas (2016 a 2023), sin muestra | 13,3 pp | 6,2 a 23,0 | 114 | tras D2 y D11, antes de su cifra |
+| R1 | Corte de agua, cada fractura posterior a menos de 1 km de un padre ya golpeado | 9,6 pp | 3,7 a 15,0 | 408 | regla fijada antes |
 
-Las cifras de D2, D5, D6, D7, D9, D10, D13 y D14 son puntos porcentuales (pp) de corte de agua.
+Las cifras de D2, D5, D6, D7, D9, D10, D13, D14 y R1 son puntos porcentuales (pp) de corte de agua.
 Las de D3 son puntos del líquido de la base de cada padre.
 
 **D2 y D3.** En los días que el padre produce, sale más agua por día: entra agua.
@@ -157,6 +158,11 @@ Si la serie de cada padre se corta cuando recibe otra fractura a menos de 1 km, 
 Salen de la serie antes del mes 12 62 de 341 tratados a 1 km y 142 a 2 km.
 La censura no es al azar: los padres de zonas de relleno reciben más hijos, así que D10 mide la primera fractura sola en los que no recibieron otra a menos de 1 km. Cortada a 2 km, la serie queda con 169 tratados como mínimo, menos que los 200 que pide la regla, y se publica sin veredicto.
 La regla se fijó antes de calcular D10, después de ver D5.
+
+**R1.** Un segundo golpe también sube el corte de agua.
+D2 mide la primera fractura de cada padre; R1 trata cada fractura posterior a menos de 1 km de un padre ya golpeado como un evento propio y lo compara con padres de la misma historia.
+La suba es de +9,6 pp (IC 95%: +3,7 a +15,0; 408 golpes), contra 13,8 pp del primer golpe, y el placebo de los meses previos no se separa de cero.
+La regla se fijó antes de calcular R1; el detalle está en [`golpes_repetidos.md`](../../wiki/hallazgos/golpes_repetidos.md).
 
 **D6.** La suba depende de YPF.
 Sin sus pozos el IC incluye cero.
