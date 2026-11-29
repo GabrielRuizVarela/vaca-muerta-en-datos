@@ -14,7 +14,7 @@ on:
         default: false
 
 permissions:
-  contents: read
+  contents: write   # only to publish the summary as a public release asset (readable without a GitHub login)
 
 jobs:
   rerun:
@@ -82,3 +82,16 @@ jobs:
             git diff -U0 | grep -E '^[-+]' | grep -vE '^(\+\+\+|---) ' | grep -v "${hoy}" | cut -c1-200 | head -40 || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Resumen publico (release, se lee sin sesion)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="rerun-afuera-${GITHUB_SHA::7}-${GITHUB_RUN_ID}"
+          cp "$GITHUB_STEP_SUMMARY" resumen.md
+          for f in claims.log run_all.log; do [ -f "$f" ] || echo "no corrio" > "$f"; done
+          gh release create "$tag" resumen.md claims.log run_all.log \
+            --title "Rerun desde afuera, ${GITHUB_SHA::7} (corrida ${GITHUB_RUN_ID})" \
+            --notes "Resumen del workflow rerun-afuera.yml sobre ${GITHUB_SHA::7}, corrida https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}. Los archivos se bajan sin iniciar sesion en GitHub." \
+            --target "$GITHUB_SHA" --latest=false
