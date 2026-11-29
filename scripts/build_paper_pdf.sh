@@ -63,6 +63,9 @@ cat <<'HTMLFOOT'
 HTMLFOOT
 } > "$PAGE_HTML"
 google-chrome --headless=new --no-sandbox --disable-gpu --no-pdf-header-footer --print-to-pdf="$OUT_PDF" "file://$PAGE_HTML"
+# The PDF is not byte-reproducible (Chrome stamps dates), so tests/test_build_paper_pdf.py checks freshness by this hash:
+# the sha256 of paper.md that this PDF was built from, stored next to it.
+sha256sum "$PAPER_MD" | awk '{print $1}' > "${OUT_PDF%.pdf}.paper.sha256"
 if command -v pdfinfo >/dev/null 2>&1; then
   pdfinfo "$OUT_PDF"
   PAGES=$(pdfinfo "$OUT_PDF" | awk '/^Pages:/ {print $2}')

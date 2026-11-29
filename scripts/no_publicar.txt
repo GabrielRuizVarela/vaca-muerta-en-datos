@@ -17,6 +17,8 @@ docs/proceso/fable-R1-2026-11-26.md
 docs/proceso/ronda2-2026-11-26.md
 docs/proceso/fable-R2-2026-11-26.md
 docs/proceso/fable-final-2026-11-26.md
+docs/proceso/fable-V1-2026-11-28.md
+docs/proceso/fable-V2-2026-11-28.md
 
 # The agents' working folder (lanes, contracts, briefs, journal)
 docs/orquestacion/

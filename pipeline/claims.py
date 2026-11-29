@@ -2854,6 +2854,18 @@ def _claims_siguiente_nivel() -> list[Claim]:
         return f
 
     R1 = {"r1": (1, r1("valor"), TR1), "r1lo": (1, r1("ic_bajo"), TR1), "r1hi": (1, r1("ic_alto"), TR1), "r1n": (0, r1("n_tratados"), TR1)}
+
+    def r1_orden(corte: str, col: str) -> Callable:   # los cortes por orden del golpe (k = 2 y k >= 3), con el mismo veredicto de R1
+        def f(con):
+            if con.execute(f"select veredicto from {TR1} where diseno = 'R1'").fetchone()[0] != "se repite en cada golpe":
+                return nan
+            return con.execute("select " + col + " from mart_golpes_repetidos where diseno = 'R1' and parte = 'orden' and corte = ? and e is null",
+                               [corte]).fetchone()[0]
+        return f
+
+    for _id, _corte in (("r1k2", "k=2"), ("r1k3", "k>=3")):
+        R1.update({_id: (1, r1_orden(_corte, "est"), "mart_golpes_repetidos"), _id + "lo": (1, r1_orden(_corte, "ic_bajo"), "mart_golpes_repetidos"),
+                   _id + "hi": (1, r1_orden(_corte, "ic_alto"), "mart_golpes_repetidos"), _id + "n": (0, r1_orden(_corte, "n_tratados"), "mart_golpes_repetidos")})
     slots = {"q1": D1, "m": UNO, **MEDIA, **MES1, **D10, **CENS, **D10_2, **E, **AGUA_MES, **TABLA, **PRUEBAS, **HOLM, **D13,
              **PERM, **E2, **D14, **COND, **REP, **CONTRASTE, **R1}
     FMT = {0: ("{:.0f}", 0.5), 1: ("{:.1f}", 0.05), 2: ("{:.2f}", 0.005), 4: ("{:.4f}", 0.00005)}
@@ -2993,6 +3005,8 @@ def _claims_siguiente_nivel() -> list[Claim]:
         ("paper_tabla_r1", P, "| R1 | Corte de agua, cada fractura posterior a menos de 1 km de un padre ya golpeado | <r1:n> pp | <r1lo:n> a <r1hi:n> | "
                               "<r1n:i> | regla fijada antes |"),
         ("paper_r1", P, "La suba es de +<r1:n> pp (IC 95%: +<r1lo:n> a +<r1hi:n>; <r1n:i> golpes), el mayor de los meses 0 y 1 como en D2, con 6 meses previos limpios en vez de 12, contra <h2:n> pp del primer golpe,"),
+        ("paper_r1_orden", P, "Por orden del golpe (sin veredicto): el segundo da +<r1k2:n> pp (IC 95%: +<r1k2lo:n> a +<r1k2hi:n>; <r1k2n:i> golpes) "
+                              "y del tercero en adelante +<r1k3:n> pp (IC 95%: <r1k3lo:n> a +<r1k3hi:n>; <r1k3n:i> golpes), un intervalo que incluye cero."),
         ("paper_i4", P, "La permutación de las etiquetas dentro de cada celda de D2 (I4) da p = <i4p:n>, el mínimo con <i4r:i> "
                         "permutaciones; entre los percentiles 2,5 y 97,5 su distribución nula va de <i4lo:n> a <i4hi:n> pp, centrada en cero, "
                         "contra <i4v:n> la real. Reemplaza como prueba a la permutación por estratos de bloque, año y edad, en la que solo se "

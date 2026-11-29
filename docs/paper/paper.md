@@ -159,9 +159,10 @@ Salen de la serie antes del mes 12 62 de 341 tratados a 1 km y 142 a 2 km.
 La censura no es al azar: los padres de zonas de relleno reciben más hijos, así que D10 mide la primera fractura sola en los que no recibieron otra a menos de 1 km. Cortada a 2 km, la serie queda con 169 tratados como mínimo, menos que los 200 que pide la regla, y se publica sin veredicto.
 La regla se fijó antes de calcular D10, después de ver D5.
 
-**R1.** Un segundo golpe también sube el corte de agua.
+**R1.** Un golpe posterior también sube el corte de agua.
 D2 mide la primera fractura de cada padre; R1 trata cada fractura posterior a menos de 1 km de un padre ya golpeado como un evento propio y lo compara con padres de la misma historia.
 La suba es de +9,6 pp (IC 95%: +3,7 a +15,0; 408 golpes), el mayor de los meses 0 y 1 como en D2, con 6 meses previos limpios en vez de 12, contra 13,8 pp del primer golpe, y el placebo de los meses previos no se separa de cero.
+Por orden del golpe (sin veredicto): el segundo da +12,3 pp (IC 95%: +6,1 a +20,1; 260 golpes) y del tercero en adelante +4,8 pp (IC 95%: -1,2 a +11,6; 148 golpes), un intervalo que incluye cero.
 La regla se fijó antes de calcular R1; el detalle está en [`golpes_repetidos.md`](../../wiki/hallazgos/golpes_repetidos.md).
 
 **D6.** La suba depende de YPF.
