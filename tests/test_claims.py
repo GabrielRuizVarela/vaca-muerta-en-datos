@@ -243,3 +243,26 @@ def test_d13_solo_con_cero_pide_el_cero_dentro_del_ic():
     assert _d13_fn("s13")(con) == 2
     con = _d13_con(base + [("operador", "PRAIRIE OPERATING CO LLC", 60, 300, -3.0, -5.0, -1.0, "D13", "")])
     assert math.isnan(_d13_fn("s13")(con))
+
+
+def test_fila_ausente_da_fail_no_crash(tmp_path):
+    _doc(tmp_path, "n = 5")
+    c = Claim("f", "doc.md", r"n = (\d+)", lambda con: con.execute("select 1 where false").fetchone()[0])
+    duckdb.connect(str(tmp_path / "w.duckdb")).close()
+    r = verificar([c], raiz=tmp_path, wh=tmp_path / "w.duckdb")[0]
+    assert r.estado == "FAIL" and "sin la fila" in r.detalle
+
+
+def test_contraste_sin_quiebre_da_fail_no_crash(tmp_path):
+    """El rerun de afuera de cb3aa54: con la salida de R desactualizada, mart_cota_rr_contraste no tiene filas 'quiebre'."""
+    from pipeline.cota_rr_contraste import COLS_CONTRASTE
+    wh = tmp_path / "w.duckdb"
+    con = duckdb.connect(str(wh))
+    con.execute("create table mart_cota_rr_contraste (" + ", ".join(f"{n} {t}" for n, t in COLS_CONTRASTE) + ")")
+    con.execute("insert into mart_cota_rr_contraste (estimando, lectura, fila, nota) values ('D1 ATT(1)', 'modulo', 'nota', 'desactualizado')")
+    con.close()
+    cs = [c for c in claims.CLAIMS if c.tabla == "mart_cota_rr_contraste"]
+    assert cs
+    res = verificar(cs, wh=wh)
+    assert all(r.estado in ("FAIL", "SKIP") for r in res)
+    assert any(r.estado == "FAIL" for r in res)

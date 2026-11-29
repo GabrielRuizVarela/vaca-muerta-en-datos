@@ -208,3 +208,23 @@ def test_las_secciones_citan_la_regla_y_publican_las_lecturas():
     assert "Lo que no dice el contraste" in txt and "sin muestra" in txt and "veredicto_apilado" in txt
     viejo = "\n".join(c.seccion_contraste(_sint()[0], {"estado": "desactualizado"}, None))
     assert "Desactualizado: correr scripts/contraste_honestdid.sh" in viejo and "| L1 |" not in viejo
+
+
+def test_entradas_iguales_salvo_redondeo_no_se_reescriben(tmp_path):
+    """La misma cadena en otra CPU (SIMD de numpy y OpenBLAS) cambia el ultimo digito de algunos flotantes: el archivo queda."""
+    lista = c.entradas_sinteticas()
+    p = tmp_path / "e.json"
+    sha = c.escribir_entradas(lista, p)
+    otra = copy.deepcopy(lista)
+    otra[0]["beta"] = [x * (1 + 1e-12) for x in otra[0]["beta"]]
+    assert c.escribir_entradas(otra, p) == sha
+    otra[0]["beta"][0] += 1.0   # un cambio real de datos si reescribe
+    assert c.escribir_entradas(otra, p) != sha
+
+
+def test_iguales_salvo_redondeo():
+    assert c.iguales_salvo_redondeo({"a": [1.0, 2, "x"]}, {"a": [1.0 + 1e-9, 2, "x"]})
+    assert not c.iguales_salvo_redondeo({"a": [1.0]}, {"a": [1.01]})
+    assert not c.iguales_salvo_redondeo({"a": 1.0}, {"b": 1.0})
+    assert not c.iguales_salvo_redondeo([1.0], [1.0, 2.0])
+    assert not c.iguales_salvo_redondeo(1.0, None)

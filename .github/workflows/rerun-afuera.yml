@@ -40,7 +40,7 @@ jobs:
             echo "- Pais del runner (Cloudflare trace): ${loc:-desconocido}"
             echo "- datos.energia.gob.ar desde este runner: ${portal}"
             echo "- Commit: ${GITHUB_SHA::7}; cuencas: ${{ inputs.cuencas }}"
-          } >> "$GITHUB_STEP_SUMMARY"
+          } | tee -a resumen.md >> "$GITHUB_STEP_SUMMARY"   # resumen.md: the summary is per step, the release needs all of it
 
       - name: Archivos crudos desde la release
         run: uv run python scripts/bajar_datos_crudos.py 2>&1 | tee bajar.log
@@ -76,12 +76,12 @@ jobs:
             echo '```'
             echo "### Que cambio en los archivos versionados"
             echo "- Archivos cambiados: $(git diff --name-only | wc -l)"
-            echo "- Archivos nuevos sin versionar: $(git status --short | grep '^??' | grep -vcE '\.log$' || true)"
+            echo "- Archivos nuevos sin versionar: $(git status --short | grep '^??' | grep -vcE '\.log$|resumen\.md$' || true)"
             echo "- Lineas cambiadas que no son la fecha de hoy (${hoy}), primeras 40:"
             echo '```'
             git diff -U0 | grep -E '^[-+]' | grep -vE '^(\+\+\+|---) ' | grep -v "${hoy}" | cut -c1-200 | head -40 || true
             echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          } | tee -a resumen.md >> "$GITHUB_STEP_SUMMARY"   # resumen.md: the summary is per step, the release needs all of it
 
       - name: Resumen publico (release, se lee sin sesion)
         if: always()
@@ -89,9 +89,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="rerun-afuera-${GITHUB_SHA::7}-${GITHUB_RUN_ID}"
-          cp "$GITHUB_STEP_SUMMARY" resumen.md
-          for f in claims.log run_all.log; do [ -f "$f" ] || echo "no corrio" > "$f"; done
-          gh release create "$tag" resumen.md claims.log run_all.log \
+          # $GITHUB_STEP_SUMMARY is a different file in each step; the summary steps also append to resumen.md
+          [ -s resumen.md ] || cat "$(dirname "$GITHUB_STEP_SUMMARY")"/step_summary_* > resumen.md 2>/dev/null || true
+          [ -s resumen.md ] || echo "Sin resumen de los pasos anteriores (corrida ${GITHUB_RUN_ID})." > resumen.md
+          for f in claims.log run_all.log; do [ -s "$f" ] || echo "no corrio" > "$f"; done
+          if [ -f data/cota_rr_contraste_entradas.json ]; then cp data/cota_rr_contraste_entradas.json entradas_r.json; else echo "{}" > entradas_r.json; fi
+          gh release view "$tag" >/dev/null 2>&1 && gh release delete "$tag" --yes --cleanup-tag
+          gh release create "$tag" resumen.md claims.log run_all.log entradas_r.json \
             --title "Rerun desde afuera, ${GITHUB_SHA::7} (corrida ${GITHUB_RUN_ID})" \
             --notes "Resumen del workflow rerun-afuera.yml sobre ${GITHUB_SHA::7}, corrida https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}. Los archivos se bajan sin iniciar sesion en GitHub." \
             --target "$GITHUB_SHA" --latest=false

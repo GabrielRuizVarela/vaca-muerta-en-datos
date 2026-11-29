@@ -117,6 +117,8 @@ def evaluar(c: Claim, texto: str, con, lentos: bool = True, con_co=None, con_alm
         calc = float(c.valor_fn(con))
     except SinDato as e:
         return Resultado(c, "SKIP", detalle=str(e))
+    except (TypeError, IndexError) as e:   # una consulta sin la fila esperada (fetchone() da None): FAIL, nunca un crash
+        return Resultado(c, "FAIL", doc, float("nan"), f"sin la fila que calcula el valor ({type(e).__name__}: {e})")
     ok = abs(doc - calc) <= c.tolerancia + EPS
     return Resultado(c, "PASS" if ok else "FAIL", doc, calc, "" if ok else f"documento {fmt(c, doc)} contra calculado {fmt(c, calc)}")
 
@@ -2628,8 +2630,11 @@ def _claims_siguiente_nivel() -> list[Claim]:
 
     def contraste(est: str, lectura: str, veredicto: str) -> Callable:   # S1-R4: el quiebre de una lectura, con el veredicto del texto
         def f(con):
-            v, x = con.execute(f"select veredicto_rr, mbar_quiebre from {TCX} where estimando = ? and lectura = ? and fila = 'quiebre'",
+            fila = con.execute(f"select veredicto_rr, mbar_quiebre from {TCX} where estimando = ? and lectura = ? and fila = 'quiebre'",
                                [est, lectura]).fetchone()
+            if fila is None:   # la mart no tiene la fila (por ejemplo, la salida de R quedo desactualizada): FAIL
+                return nan
+            v, x = fila
             return x if v == veredicto else nan
         return f
 

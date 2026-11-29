@@ -251,12 +251,43 @@ def sha256_archivo(path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+TOL_REPRODUCCION = 1e-6   # diferencia relativa entre flotantes que se toma como la misma entrada (ver escribir_entradas)
+
+
+def iguales_salvo_redondeo(a, b, rtol: float = TOL_REPRODUCCION) -> bool:
+    """True si `a` y `b` tienen la misma estructura, los mismos valores no flotantes y flotantes que difieren a lo sumo en
+    rtol relativo (con piso absoluto rtol * 1e-6). Distingue una reconstruccion en otra CPU de un cambio de datos."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(iguales_salvo_redondeo(a[k], b[k], rtol) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(iguales_salvo_redondeo(x, y, rtol) for x, y in zip(a, b))
+    if isinstance(a, float) or isinstance(b, float):
+        if isinstance(a, bool) or isinstance(b, bool) or not isinstance(a, (int, float)) or not isinstance(b, (int, float)):
+            return False
+        return abs(a - b) <= rtol * max(abs(a), abs(b), 1e-6)
+    return a == b
+
+
 def escribir_entradas(lista: list[dict], path) -> str:
+    """Escribe las entradas de R y devuelve su SHA-256. Si el archivo ya existe y su contenido es el mismo salvo redondeo
+    (TOL_REPRODUCCION), lo deja como esta: la misma cadena sobre los mismos datos en otra CPU (otras instrucciones SIMD de
+    numpy y OpenBLAS) cambia el ultimo digito de cientos de flotantes, y reescribirlo dejaria la salida de R desactualizada
+    sin que haya cambiado nada que la regla mire. Un cambio de datos o de estructura si lo reescribe."""
     parametros = {"alfa": ALFA, "kappa": crc.KAPPA, "grid_puntos": GRID_PUNTOS, "grid_sd": GRID_SD, "tol_sd": TOL_SD,
                   "tol_quiebre": TOL_QUIEBRE, "cero_grilla": list(CERO_GRILLA), "semilla_r": SEMILLA_R,
                   "tol_biseccion": TOL_BISECCION, "mbar_max": MBAR_MAX, "grilla_mbar": list(GRILLA_MBAR),
                   "num_previos": NUM_PREVIOS, "num_posteriores": NUM_POSTERIORES, "honestdid": HONESTDID_VERSION}
-    return escribir_json({"regla": "ronda 4 S1", "parametros": parametros, "estimandos": lista}, path)
+    obj = {"regla": "ronda 4 S1", "parametros": parametros, "estimandos": lista}
+    path = Path(path)
+    if path.exists():
+        try:
+            previo = json.loads(path.read_text())
+        except ValueError:
+            previo = None
+        nuevo = json.loads(json.dumps(obj, allow_nan=False))   # tuplas a listas y numpy a float, como queda en el archivo
+        if previo is not None and previo != nuevo and iguales_salvo_redondeo(previo, nuevo):
+            return sha256_archivo(path)
+    return escribir_json(obj, path)
 
 
 def leer_salida(path_salida, path_entradas) -> tuple[str, dict | None]:
