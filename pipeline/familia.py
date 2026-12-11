@@ -31,7 +31,9 @@ from pipeline.wyoming import MIN_CONTROLES_MEDIBLE, MIN_HIJOS_MEDIBLE
 
 PAGINA = ROOT / "wiki" / "hallazgos" / "replicacion_cuencas.md"
 # (id de la cuenca, nombre en una frase); el orden es el de la lista de la pagina.
-FAMILIA: tuple[tuple[str, str], ...] = (("colorado", "Colorado"), ("wyoming", "Wyoming"))
+# Columbia Britanica entra por la regla de pipeline/bc/__init__.py (b13c00e, publico e6cac0f; enmienda 5cd04f7, publico 30bf7c1),
+# con la auditoria de docs/bc-montney-fuentes.md, antes de su resultado (decision D161 del dueno).
+FAMILIA: tuple[tuple[str, str], ...] = (("colorado", "Colorado"), ("wyoming", "Wyoming"), ("bc", "Columbia Británica"))
 
 LECTURAS = ("se replica", "no se replica", "no se pudo medir")
 
@@ -113,8 +115,9 @@ def pagina_familia(cons: dict) -> str:
           "- No es una estimación conjunta ni una probabilidad: k de n no dice cuánto se espera que se replique en una cuenca nueva.",
           f"- Son {lec['n']} cuencas: una lectura de {lec['n']} no distingue entre una huella que depende de la cuenca y una que se "
           "mide con más o menos ruido en cada una.",
-          "- Las cuencas no miden lo mismo: la fecha del hijo es el inicio de fractura de FracFocus en Colorado y la primera terminación "
-          "del regulador en Wyoming, y difieren la convención de reporte y la población de pozos. No se probó cuánto de una diferencia "
+          "- Las cuencas no miden lo mismo: la fecha del hijo es el inicio de fractura de FracFocus en Colorado, la primera terminación "
+          "del regulador en Wyoming y la primera etapa del resumen de fracturas de BCER en Columbia Británica, donde además el índice "
+          "es el del líquido (petróleo más condensado) en una cuenca de gas; difieren la convención de reporte y la población de pozos. No se probó cuánto de una diferencia "
           "entre cuencas sale de eso, y no se afirma que lo explique. Si la terminación cae después de la fractura, el mes 0 de Wyoming "
           "queda corrido hacia adelante respecto del de Colorado y la lectura no separa \"no hay huella\" de \"el mes 0 está corrido\".",
           "- Una cuenca que no se replica no refuta el resultado de Vaca Muerta ni una que se replica lo prueba: la lectura se "

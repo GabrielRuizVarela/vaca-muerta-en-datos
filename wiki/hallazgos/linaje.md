@@ -6,7 +6,7 @@ Capas: crudo (CSV inmutable en `data/raw`), staging (`stg_`), intermedia (`int_`
 
 Queda fuera la réplica en el warehouse de Colorado (`pipeline.replicacion`), que escribe con nombres tomados de un diccionario y no con una llamada por mart. Los marts `mart_dias_perdidos_colorado*`, `mart_golpes_mismo_mes_colorado*`, `mart_golpes_mismo_padre_colorado*`, `mart_dia_inicio_colorado*`, `mart_causal_profundo_d7` y `mart_causal_profundo_d9` (Wyoming) sí están: se guardan en este warehouse, pero se calculan desde el de Colorado, que tiene tablas con los mismos nombres.
 
-Hay 197 tablas con 1096 relaciones de origen.
+Hay 206 tablas con 1145 relaciones de origen.
 
 ## Árbol
 
@@ -26,12 +26,16 @@ manifiesto:fecha_extraccion
         mart_robustez_costo
         mart_robustez_eje
           mart_bloques
+      mart_balance_agua
+      mart_balance_agua_veredicto
       mart_causal_profundo_d13
         mart_causal_extra
         mart_causal_operador
         mart_causal_placebo
         mart_causal_serie
         mart_causal_veredicto
+          mart_causal_gradiente
+          mart_causal_gradiente_veredicto
           mart_causal_profundo_d13 (ver arriba)
           mart_causal_profundo_d3
             mart_causal_extra (ver arriba)
@@ -57,6 +61,8 @@ manifiesto:fecha_extraccion
             mart_causal_serie (ver arriba)
             mart_causal_veredicto (ver arriba)
           mart_causal_profundo_d6
+            mart_balance_agua (ver arriba)
+            mart_balance_agua_veredicto (ver arriba)
             mart_causal_d14 (ver arriba)
             mart_causal_exposicion_d10 (ver arriba)
             mart_causal_exposicion_d11 (ver arriba)
@@ -67,6 +73,7 @@ manifiesto:fecha_extraccion
             mart_causal_placebo (ver arriba)
             mart_causal_serie (ver arriba)
             mart_causal_veredicto (ver arriba)
+            mart_potencia_operadores
           mart_causal_profundo_d7
             mart_causal_extra (ver arriba)
             mart_causal_operador (ver arriba)
@@ -80,9 +87,13 @@ manifiesto:fecha_extraccion
             mart_causal_placebo (ver arriba)
             mart_causal_serie (ver arriba)
             mart_causal_veredicto (ver arriba)
+          mart_confusor_instalaciones
+          mart_confusor_instalaciones_veredicto
           mart_cota_rr
             mart_cota_rr_condicional
               mart_cota_rr_contraste
+          mart_extraccion_golpe
+          mart_extraccion_golpe_veredicto
           mart_golpes_repetidos
           mart_golpes_repetidos_veredicto
       mart_causal_profundo_d3 (ver arriba)
@@ -422,12 +433,16 @@ raw:fractura_adjunto_iv
             mart_cota_rr_contraste (ver arriba)
           mart_apilado_e2
             mart_cota_rr_contraste (ver arriba)
+          mart_balance_agua (ver arriba)
+          mart_balance_agua_veredicto (ver arriba)
           mart_causal_d14 (ver arriba)
           mart_causal_exposicion_d10 (ver arriba)
           mart_causal_exposicion_d11 (ver arriba)
           mart_causal_exposicion_d12 (ver arriba)
           mart_causal_exposicion_veredicto (ver arriba)
           mart_causal_extra (ver arriba)
+          mart_causal_gradiente (ver arriba)
+          mart_causal_gradiente_veredicto (ver arriba)
           mart_causal_operador (ver arriba)
           mart_causal_placebo (ver arriba)
           mart_causal_profundo_d13 (ver arriba)
@@ -440,9 +455,13 @@ raw:fractura_adjunto_iv
           mart_causal_profundo_veredicto (ver arriba)
           mart_causal_serie (ver arriba)
           mart_causal_veredicto (ver arriba)
+          mart_confusor_instalaciones (ver arriba)
+          mart_confusor_instalaciones_veredicto (ver arriba)
           mart_cota_rr (ver arriba)
           mart_cota_rr_condicional (ver arriba)
           mart_cota_rr_contraste (ver arriba)
+          mart_extraccion_golpe (ver arriba)
+          mart_extraccion_golpe_veredicto (ver arriba)
           mart_golpes_repetidos (ver arriba)
           mart_golpes_repetidos_veredicto (ver arriba)
           mart_inferencia_escala
@@ -454,6 +473,7 @@ raw:fractura_adjunto_iv
           mart_mecanismo_shmax
           mart_mecanismo_veredicto
             mart_eje_parada (ver arriba)
+          mart_potencia_operadores (ver arriba)
           mart_replicacion_operadores_agua
           mart_replicacion_operadores_agua_familia
           mart_replicacion_operadores_dos_colas
@@ -537,6 +557,8 @@ raw:fractura_adjunto_iv
       mart_anillo_veredicto (ver arriba)
       mart_apilado (ver arriba)
       mart_apilado_e2 (ver arriba)
+      mart_balance_agua (ver arriba)
+      mart_balance_agua_veredicto (ver arriba)
       mart_bloques (ver arriba)
       mart_calendario_costo_k
       mart_calendario_k
@@ -553,6 +575,8 @@ raw:fractura_adjunto_iv
       mart_causal_exposicion_d12 (ver arriba)
       mart_causal_exposicion_veredicto (ver arriba)
       mart_causal_extra (ver arriba)
+      mart_causal_gradiente (ver arriba)
+      mart_causal_gradiente_veredicto (ver arriba)
       mart_causal_operador (ver arriba)
       mart_causal_placebo (ver arriba)
       mart_causal_profundo_d13 (ver arriba)
@@ -565,6 +589,8 @@ raw:fractura_adjunto_iv
       mart_causal_profundo_veredicto (ver arriba)
       mart_causal_serie (ver arriba)
       mart_causal_veredicto (ver arriba)
+      mart_confusor_instalaciones (ver arriba)
+      mart_confusor_instalaciones_veredicto (ver arriba)
       mart_cota_rr (ver arriba)
       mart_cota_rr_condicional (ver arriba)
       mart_cota_rr_contraste (ver arriba)
@@ -612,6 +638,8 @@ raw:fractura_adjunto_iv
       mart_eje_controles (ver arriba)
       mart_eje_controles_rotacion (ver arriba)
       mart_eje_controles_veredicto (ver arriba)
+      mart_extraccion_golpe (ver arriba)
+      mart_extraccion_golpe_veredicto (ver arriba)
       mart_gas
       mart_gas_fechas
       mart_gas_gor
@@ -652,6 +680,7 @@ raw:fractura_adjunto_iv
       mart_potencia_dosis (ver arriba)
       mart_potencia_dosis_sim (ver arriba)
       mart_potencia_dosis_veredicto (ver arriba)
+      mart_potencia_operadores (ver arriba)
       mart_replicacion_operadores
       mart_replicacion_operadores_agua (ver arriba)
       mart_replicacion_operadores_agua_familia (ver arriba)
@@ -736,6 +765,8 @@ raw:produccion_no_convencional
               mart_anisotropia_area (ver arriba)
               mart_apilado (ver arriba)
               mart_apilado_e2 (ver arriba)
+              mart_balance_agua (ver arriba)
+              mart_balance_agua_veredicto (ver arriba)
               mart_bloques (ver arriba)
               mart_calendario_costo_k (ver arriba)
               mart_calendario_k (ver arriba)
@@ -752,6 +783,8 @@ raw:produccion_no_convencional
               mart_causal_exposicion_d12 (ver arriba)
               mart_causal_exposicion_veredicto (ver arriba)
               mart_causal_extra (ver arriba)
+              mart_causal_gradiente (ver arriba)
+              mart_causal_gradiente_veredicto (ver arriba)
               mart_causal_operador (ver arriba)
               mart_causal_placebo (ver arriba)
               mart_causal_profundo_d13 (ver arriba)
@@ -764,6 +797,8 @@ raw:produccion_no_convencional
               mart_causal_profundo_veredicto (ver arriba)
               mart_causal_serie (ver arriba)
               mart_causal_veredicto (ver arriba)
+              mart_confusor_instalaciones (ver arriba)
+              mart_confusor_instalaciones_veredicto (ver arriba)
               mart_costo_calibracion (ver arriba)
               mart_costo_coef (ver arriba)
               mart_costo_cv (ver arriba)
@@ -820,6 +855,8 @@ raw:produccion_no_convencional
               mart_eje_exposicion (ver arriba)
               mart_eje_exposicion_veredicto (ver arriba)
               mart_eje_reponderado (ver arriba)
+              mart_extraccion_golpe (ver arriba)
+              mart_extraccion_golpe_veredicto (ver arriba)
               mart_gas (ver arriba)
               mart_gas_fechas (ver arriba)
               mart_gas_gor (ver arriba)
@@ -868,6 +905,7 @@ raw:produccion_no_convencional
               mart_potencia_dosis_sim (ver arriba)
               mart_potencia_dosis_veredicto (ver arriba)
               mart_potencia_eje (ver arriba)
+              mart_potencia_operadores (ver arriba)
               mart_potencia_resumen (ver arriba)
               mart_replicacion_operadores (ver arriba)
               mart_replicacion_operadores_agua (ver arriba)
@@ -979,6 +1017,8 @@ raw:produccion_no_convencional
       mart_anisotropia_area (ver arriba)
       mart_apilado (ver arriba)
       mart_apilado_e2 (ver arriba)
+      mart_balance_agua (ver arriba)
+      mart_balance_agua_veredicto (ver arriba)
       mart_bloques (ver arriba)
       mart_calendario_costo_k (ver arriba)
       mart_calendario_k (ver arriba)
@@ -992,6 +1032,8 @@ raw:produccion_no_convencional
       mart_causal_exposicion_d12 (ver arriba)
       mart_causal_exposicion_veredicto (ver arriba)
       mart_causal_extra (ver arriba)
+      mart_causal_gradiente (ver arriba)
+      mart_causal_gradiente_veredicto (ver arriba)
       mart_causal_operador (ver arriba)
       mart_causal_placebo (ver arriba)
       mart_causal_profundo_d13 (ver arriba)
@@ -1004,6 +1046,8 @@ raw:produccion_no_convencional
       mart_causal_profundo_veredicto (ver arriba)
       mart_causal_serie (ver arriba)
       mart_causal_veredicto (ver arriba)
+      mart_confusor_instalaciones (ver arriba)
+      mart_confusor_instalaciones_veredicto (ver arriba)
       mart_costo_calibracion (ver arriba)
       mart_costo_coef (ver arriba)
       mart_costo_cv (ver arriba)
@@ -1053,6 +1097,8 @@ raw:produccion_no_convencional
       mart_eje_controles (ver arriba)
       mart_eje_controles_rotacion (ver arriba)
       mart_eje_controles_veredicto (ver arriba)
+      mart_extraccion_golpe (ver arriba)
+      mart_extraccion_golpe_veredicto (ver arriba)
       mart_gas (ver arriba)
       mart_gas_fechas (ver arriba)
       mart_gas_gor (ver arriba)
@@ -1087,6 +1133,7 @@ raw:produccion_no_convencional
       mart_potencia_dosis (ver arriba)
       mart_potencia_dosis_sim (ver arriba)
       mart_potencia_dosis_veredicto (ver arriba)
+      mart_potencia_operadores (ver arriba)
       mart_replicacion_operadores (ver arriba)
       mart_replicacion_operadores_agua (ver arriba)
       mart_replicacion_operadores_agua_familia (ver arriba)
@@ -1107,6 +1154,8 @@ raw:produccion_no_convencional
       ultimo_mes
         int_frac_hijo (ver arriba)
         mart_pozo_12m (ver arriba)
+    mart_extraccion_golpe (ver arriba)
+    mart_extraccion_golpe_veredicto (ver arriba)
 seed:operadores
   operadores
     stg_fractura (ver arriba)
@@ -1204,6 +1253,18 @@ seed:operadores
 | mart_apilado_e2 | mart | int_frac_hijo | pipeline.stacked |
 | mart_apilado_e2 | mart | int_pozo_ubicacion | pipeline.stacked |
 | mart_apilado_e2 | mart | mart_par_rama | pipeline.stacked |
+| mart_balance_agua | mart | dim_fractura_pozo | pipeline.balance_agua |
+| mart_balance_agua | mart | fct_produccion | pipeline.balance_agua |
+| mart_balance_agua | mart | int_frac_hijo | pipeline.balance_agua |
+| mart_balance_agua | mart | int_pozo_ubicacion | pipeline.balance_agua |
+| mart_balance_agua | mart | mart_causal_profundo_d6 | pipeline.balance_agua |
+| mart_balance_agua | mart | mart_par_rama | pipeline.balance_agua |
+| mart_balance_agua_veredicto | mart | dim_fractura_pozo | pipeline.balance_agua |
+| mart_balance_agua_veredicto | mart | fct_produccion | pipeline.balance_agua |
+| mart_balance_agua_veredicto | mart | int_frac_hijo | pipeline.balance_agua |
+| mart_balance_agua_veredicto | mart | int_pozo_ubicacion | pipeline.balance_agua |
+| mart_balance_agua_veredicto | mart | mart_causal_profundo_d6 | pipeline.balance_agua |
+| mart_balance_agua_veredicto | mart | mart_par_rama | pipeline.balance_agua |
 | mart_bloques | mart | fct_produccion | pipeline.bloques |
 | mart_bloques | mart | int_frac_hijo | pipeline.bloques |
 | mart_bloques | mart | int_pozo_ubicacion | pipeline.bloques |
@@ -1302,6 +1363,16 @@ seed:operadores
 | mart_causal_extra | mart | mart_causal_profundo_veredicto | pipeline.causal |
 | mart_causal_extra | mart | mart_par_rama | pipeline.causal |
 | mart_causal_extra | mart | mart_trayectoria_cobertura | pipeline.causal |
+| mart_causal_gradiente | mart | fct_produccion | pipeline.causal_gradiente |
+| mart_causal_gradiente | mart | int_frac_hijo | pipeline.causal_gradiente |
+| mart_causal_gradiente | mart | int_pozo_ubicacion | pipeline.causal_gradiente |
+| mart_causal_gradiente | mart | mart_causal_veredicto | pipeline.causal_gradiente |
+| mart_causal_gradiente | mart | mart_par_rama | pipeline.causal_gradiente |
+| mart_causal_gradiente_veredicto | mart | fct_produccion | pipeline.causal_gradiente |
+| mart_causal_gradiente_veredicto | mart | int_frac_hijo | pipeline.causal_gradiente |
+| mart_causal_gradiente_veredicto | mart | int_pozo_ubicacion | pipeline.causal_gradiente |
+| mart_causal_gradiente_veredicto | mart | mart_causal_veredicto | pipeline.causal_gradiente |
+| mart_causal_gradiente_veredicto | mart | mart_par_rama | pipeline.causal_gradiente |
 | mart_causal_operador | mart | fct_produccion | pipeline.causal |
 | mart_causal_operador | mart | int_frac_hijo | pipeline.causal |
 | mart_causal_operador | mart | int_pozo_ubicacion | pipeline.causal |
@@ -1402,6 +1473,16 @@ seed:operadores
 | mart_causal_veredicto | mart | mart_causal_profundo_veredicto | pipeline.causal |
 | mart_causal_veredicto | mart | mart_par_rama | pipeline.causal |
 | mart_causal_veredicto | mart | mart_trayectoria_cobertura | pipeline.causal |
+| mart_confusor_instalaciones | mart | fct_produccion | pipeline.confusor_instalaciones |
+| mart_confusor_instalaciones | mart | int_frac_hijo | pipeline.confusor_instalaciones |
+| mart_confusor_instalaciones | mart | int_pozo_ubicacion | pipeline.confusor_instalaciones |
+| mart_confusor_instalaciones | mart | mart_causal_veredicto | pipeline.confusor_instalaciones |
+| mart_confusor_instalaciones | mart | mart_par_rama | pipeline.confusor_instalaciones |
+| mart_confusor_instalaciones_veredicto | mart | fct_produccion | pipeline.confusor_instalaciones |
+| mart_confusor_instalaciones_veredicto | mart | int_frac_hijo | pipeline.confusor_instalaciones |
+| mart_confusor_instalaciones_veredicto | mart | int_pozo_ubicacion | pipeline.confusor_instalaciones |
+| mart_confusor_instalaciones_veredicto | mart | mart_causal_veredicto | pipeline.confusor_instalaciones |
+| mart_confusor_instalaciones_veredicto | mart | mart_par_rama | pipeline.confusor_instalaciones |
 | mart_costo_calibracion | mart | dim_fractura_pozo | pipeline.costo |
 | mart_costo_calibracion | mart | fct_produccion | pipeline.costo |
 | mart_costo_calibracion | mart | int_interferencia_clase | pipeline.costo |
@@ -1805,6 +1886,18 @@ seed:operadores
 | mart_eje_reponderado | mart | mart_anisotropia_area | pipeline.eje_exposicion |
 | mart_eje_reponderado | mart | mart_interferencia_brecha | pipeline.eje_exposicion |
 | mart_eje_reponderado | mart | mart_interferencia_diferida | pipeline.eje_exposicion |
+| mart_extraccion_golpe | mart | fct_produccion | pipeline.extraccion_golpe |
+| mart_extraccion_golpe | mart | int_frac_hijo | pipeline.extraccion_golpe |
+| mart_extraccion_golpe | mart | int_pozo_ubicacion | pipeline.extraccion_golpe |
+| mart_extraccion_golpe | mart | mart_causal_veredicto | pipeline.extraccion_golpe |
+| mart_extraccion_golpe | mart | mart_par_rama | pipeline.extraccion_golpe |
+| mart_extraccion_golpe | mart | stg_produccion | pipeline.extraccion_golpe |
+| mart_extraccion_golpe_veredicto | mart | fct_produccion | pipeline.extraccion_golpe |
+| mart_extraccion_golpe_veredicto | mart | int_frac_hijo | pipeline.extraccion_golpe |
+| mart_extraccion_golpe_veredicto | mart | int_pozo_ubicacion | pipeline.extraccion_golpe |
+| mart_extraccion_golpe_veredicto | mart | mart_causal_veredicto | pipeline.extraccion_golpe |
+| mart_extraccion_golpe_veredicto | mart | mart_par_rama | pipeline.extraccion_golpe |
+| mart_extraccion_golpe_veredicto | mart | stg_produccion | pipeline.extraccion_golpe |
 | mart_gas | mart | dim_pozo | pipeline.gas |
 | mart_gas | mart | fct_produccion | pipeline.gas |
 | mart_gas | mart | int_frac_hijo | pipeline.gas |
@@ -2048,6 +2141,11 @@ seed:operadores
 | mart_potencia_eje | mart | mart_anisotropia_area | pipeline.potencia |
 | mart_potencia_eje | mart | mart_interferencia_brecha | pipeline.potencia |
 | mart_potencia_eje | mart | mart_interferencia_diferida | pipeline.potencia |
+| mart_potencia_operadores | mart | fct_produccion | pipeline.potencia_operadores |
+| mart_potencia_operadores | mart | int_frac_hijo | pipeline.potencia_operadores |
+| mart_potencia_operadores | mart | int_pozo_ubicacion | pipeline.potencia_operadores |
+| mart_potencia_operadores | mart | mart_causal_profundo_d6 | pipeline.potencia_operadores |
+| mart_potencia_operadores | mart | mart_par_rama | pipeline.potencia_operadores |
 | mart_potencia_resumen | mart | dim_fractura_pozo | pipeline.potencia |
 | mart_potencia_resumen | mart | int_interferencia_clase | pipeline.potencia |
 | mart_potencia_resumen | mart | int_interferencia_evento | pipeline.potencia |

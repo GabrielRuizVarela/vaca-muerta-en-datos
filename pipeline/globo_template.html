@@ -168,6 +168,7 @@ body.volando .titulo, body.volando .pie { opacity: 0; }
     <li><span class="marca medido">medido</span><b>Vaca Muerta, medición original.</b> Un mes después de fracturar un pozo hijo, los padres a menos de 1 km rinden <b>entre {{vm_rango_bajo}} y {{vm_rango_alto}} puntos menos</b> que pozos de control a 2 a 5 km de un pozo hijo.</li>
     <li data-cuenca="colorado" data-se-replica="{{co_replica}}"><span class="marca medido">medido</span><b>Colorado, {{co_lectura}}.</b> Brecha al mes 1 de <b>{{co_brecha}} puntos</b> (intervalo de 95% por bloques de 5 km: {{co_ic_bajo}} a {{co_ic_alto}}). Al mes 6 la brecha no se cierra del todo (-5,9). Colorado no está entre esos lugares: lo medimos antes.</li>
     <li data-cuenca="wyoming" data-se-replica="{{wy_replica}}" data-incluye-cero="{{wy_cero_n}}"><span class="marca medido">medido</span><b>Wyoming, {{wy_lectura}}.</b> Brecha al mes 1 de <b>{{wy_brecha}} puntos</b> (intervalo de 95% por bloques de 5 km: {{wy_ic_bajo}} a {{wy_ic_alto}}), {{wy_cero}}. El mes 0 es la primera fecha de terminación, no la fractura.</li>
+    <li data-cuenca="bc" data-se-replica="{{bc_replica}}"><span class="marca medido">medido</span><b>Columbia Británica, {{bc_lectura}}.</b> Brecha al mes 1 de <b>{{bc_brecha}} puntos</b> (intervalo de 95% por bloques de 5 km: {{bc_ic_bajo}} a {{bc_ic_alto}}). La Montney es una cuenca de gas y condensado: el índice es el del líquido (petróleo más condensado). Los archivos del regulador no se pueden redistribuir, así que en el globo va el contorno de sus pozos y no la repetición mes a mes.</li>
   </ul>
   <p class="lectura-final">Se replica en {{replican}} de {{de}} cuencas. No sumamos las cuencas en una sola cifra.</p>
   <p class="enlaces">La misma repetición mes a mes, por cuenca, está en <a href="mundo.html">Vaca Muerta en 3D</a>. La auditoría de fuentes, jurisdicción por jurisdicción, está en la <a href="../wiki/hallazgos/fuentes_mundo.md">página de fuentes</a>.</p>
@@ -181,7 +182,7 @@ body.volando .titulo, body.volando .pie { opacity: 0; }
     <h2 id="titulo-h">Dónde se puede medir pozo por pozo</h2>
     <p id="titulo-p">Lo oscuro no publica por pozo (o no pudimos verificarlo). No dice que no produce.</p>
   </header>
-  <section class="panel regla solo-globo" id="regla" aria-label="La regla, aplicada a las tres cuencas"></section>
+  <section class="panel regla solo-globo" id="regla" aria-label="La regla, aplicada a las cuatro cuencas"></section>
   <section class="panel ficha solo-globo" id="ficha" hidden aria-live="polite"></section>
   <section class="panel banda solo-globo" id="banda" aria-label="La auditoría de fuentes"></section>
   <section class="panel veredicto solo-cuenca" id="veredicto" aria-live="polite"></section>
@@ -197,7 +198,7 @@ body.volando .titulo, body.volando .pie { opacity: 0; }
 <div class="aviso" id="aviso" role="alert" hidden><p>Las cifras de esta página no coinciden con el estudio. No las usés hasta regenerarla.</p></div>
 <footer class="pie">
   <span id="autov">verificando las cifras...</span>
-  <span>datos a {{mes_vm}} (Vaca Muerta), {{mes_co}} (Colorado), {{mes_wy}} (Wyoming)</span>
+  <span>datos a {{mes_vm}} (Vaca Muerta), {{mes_co}} (Colorado), {{mes_wy}} (Wyoming), {{mes_bc}} (Columbia Británica)</span>
   <span id="hash"></span>
   <span id="generado"></span>
   <span>Límites: Natural Earth, dominio público, simplificados: sirven para ubicar, no para medir ni para decir de quién es una frontera.</span>
@@ -236,7 +237,8 @@ const DATA = /*__DATA__*/null;
   const JUR = new Map(D.jur.map(j => [j.id, j]));
   const NIVELES = D.niveles;
   const ORDEN = Object.keys(NIVELES);
-  const CLAVE_URL = { vaca_muerta: "vm", colorado: "co", wyoming: "wy" };
+  const CLAVE_URL = { vaca_muerta: "vm", colorado: "co", wyoming: "wy", bc: "bc" };
+  const conRepeticion = id => B[id].c.M.repeticion !== false;
   const B = {};
   for (const c of D.cuencas) B[c.id] = { c, M: null, motor: null, canvas: null, pozos: null, ult: null };
   const IDS = D.cuencas.map(c => c.id);
@@ -288,6 +290,13 @@ const DATA = /*__DATA__*/null;
     const igual = (a, b) => (a === null || b === null ? a === b : Math.abs(a - b) <= 1.5e-4);
     for (const id of IDS) {
       const b = B[id], M = b.M, v = b.c.veredicto;
+      if (!conRepeticion(id)) {
+        /* Sin eventos embebidos: la curva publicada del mes 1 tiene que dar la brecha y el signo del veredicto. */
+        const cu = b.c.M.curva, i1 = 1 - b.c.M.meta.k_min;
+        ver(id + ": brecha al mes 1 de la curva contra el veredicto", Math.abs(cu.cercano[i1] - cu.control[i1] - v.brecha) <= 1.5e-4);
+        ver(id + ": el signo del intervalo coincide con el veredicto", (v.valor < 0) === v.se_replica);
+        continue;
+      }
       let nCerca = 0;
       for (let e = 0; e < M.ne; e++) if (Nucleo.esCercano(M.ev.flags[e])) nCerca++;
       ver(id + ": eventos", M.ev.flags.length === M.ne && M.ev.indice.length === M.ne * M.ancho);
@@ -514,6 +523,7 @@ const DATA = /*__DATA__*/null;
     if (!mini) {
       const lado = Math.max(1.4, Math.min(2.6, R / 400)), alfa = [.4, .62, .85, 1];
       for (const id of IDS) {
+        if (!conRepeticion(id)) continue;
         const b = B[id], P = b.c.M.pozos, n = P.lon.length;
         if (!b.trig) { b.trig = new Float32Array(n * 4); for (let p = 0; p < n; p++) { const lo = P.lon[p] * RAD, la = P.lat[p] * RAD; b.trig.set([Math.cos(lo), Math.sin(lo), Math.cos(la), Math.sin(la)], 4 * p); } b.bx = [0, 1, 2, 3].map(() => new Float32Array(n)); b.by = [0, 1, 2, 3].map(() => new Float32Array(n)); }
         const cuenta = [0, 0, 0, 0], T4 = b.trig;
@@ -534,6 +544,15 @@ const DATA = /*__DATA__*/null;
         }
       }
     }
+    /* Cuencas sin repetición: el contorno de sus pozos, ámbar y punteado (no hay pozos que mostrar). */
+    if (!mini) for (const id of IDS) {
+      if (conRepeticion(id)) continue;
+      const b = B[id];
+      if (!b.contorno) b.contorno = prepararAnillos([b.c.M.contorno])[0];
+      ctx.save(); ctx.beginPath(); trazar(ctx, b.contorno);
+      ctx.fillStyle = "rgba(244,184,96,.16)"; ctx.fill();
+      ctx.setLineDash([4, 3]); ctx.lineWidth = 1.3; ctx.strokeStyle = "rgba(244,184,96,.9)"; ctx.stroke(); ctx.restore();
+    }
     /* Oscurecimiento del borde, apenas, para dar volumen. */
     const g = ctx.createRadialGradient(V.cx, V.cy, R * .78, V.cx, V.cy, R);
     g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.22)");
@@ -542,10 +561,10 @@ const DATA = /*__DATA__*/null;
     ctx.beginPath(); ctx.arc(V.cx, V.cy, R, 0, 2 * Math.PI); ctx.strokeStyle = "rgba(236,229,211,.3)"; ctx.lineWidth = 1; ctx.stroke();
   }
 
-  /* Las tres cuencas sobre el globo: aro de hueso alrededor de sus pozos, botón para teclado, hilo a su fila de la regla. */
+  /* Las cuatro cuencas sobre el globo: aro de hueso en el centro de sus pozos, botón para teclado, hilo a su fila de la regla. */
   const botones = {};
   for (const id of IDS) {
-    const bt = nodo("button", "marca-cuenca solo-globo"); bt.setAttribute("aria-label", "Abrir " + B[id].c.nombre + " mes a mes");
+    const bt = nodo("button", "marca-cuenca solo-globo"); bt.setAttribute("aria-label", conRepeticion(id) ? "Abrir " + B[id].c.nombre + " mes a mes" : "Ver " + B[id].c.nombre);
     bt.onclick = () => ir(id);
     bt.onmouseenter = () => resaltar(id); bt.onmouseleave = () => resaltar(null); bt.onfocus = () => resaltar(id); bt.onblur = () => resaltar(null);
     document.body.appendChild(bt); botones[id] = bt;
@@ -563,7 +582,7 @@ const DATA = /*__DATA__*/null;
       if (!ancha() || sobre) {
         ctx.font = "13px " + getComputedStyle(document.body).fontFamily; ctx.fillStyle = HUESO; ctx.textBaseline = "middle";
         ctx.shadowColor = FONDO; ctx.shadowBlur = 4;
-        const izq = id === IDS[2];
+        const izq = id === "wyoming" || id === "bc";
         ctx.textAlign = izq ? "right" : "left";
         ctx.fillText(c.nombre.replace(/ \(.*\)/, ""), x + (izq ? -14 : 14), y); ctx.shadowBlur = 0; ctx.textAlign = "left";
       }
@@ -576,7 +595,7 @@ const DATA = /*__DATA__*/null;
     }
   }
 
-  /* ------------------------------------------------------------ La regla: las tres brechas en una sola escala */
+  /* ------------------------------------------------------------ La regla: las cuatro brechas en una sola escala */
   const filas = {};
   const ESC = { lo: -30, hi: 10 };
   function construirRegla() {
@@ -592,7 +611,7 @@ const DATA = /*__DATA__*/null;
     for (const id of IDS) {
       const c = B[id].c, v = c.veredicto;
       const fila = nodo("button", "fila");
-      fila.setAttribute("aria-label", c.nombre + ": " + (id === "vaca_muerta" ? "entre " + pts(v.brecha_mes1_descontada) + " y " + pts(v.brecha_mes1) : pts(v.brecha)) + " puntos. Abrir mes a mes.");
+      fila.setAttribute("aria-label", c.nombre + ": " + (id === "vaca_muerta" ? "entre " + pts(v.brecha_mes1_descontada) + " y " + pts(v.brecha_mes1) : pts(v.brecha)) + " puntos." + (conRepeticion(id) ? " Abrir mes a mes." : ""));
       const nom = nodo("span", "nombre", c.nombre.replace(/ \(.*\)/, "")); nom.append(nodo("small", "", c.tipo === "caso" ? "original" : "réplica"));
       fila.append(nom);
       const s = svg("svg", { viewBox: "0 0 " + ancho + " 28", "aria-hidden": "true", preserveAspectRatio: "none" });
@@ -619,7 +638,7 @@ const DATA = /*__DATA__*/null;
     }
     const L = D.lectura;
     el.append(nodo("p", "lectura", "Se replica en " + L.replican + " de " + L.de + " cuencas. No sumamos las cuencas en una sola cifra."));
-    el.append(nodo("p", "nota", "Cada cuenca se mide con las fuentes que su regulador publica. Tocá una fila o un aro del globo para verla mes a mes."));
+    el.append(nodo("p", "nota", "Cada cuenca se mide con las fuentes que su regulador publica. Tocá una fila o un aro del globo para verla mes a mes. Columbia Británica no se abre: su regulador no deja redistribuir los archivos."));
   }
   function resaltar(id) {
     S.resalte = id; sucio = true;
@@ -671,7 +690,10 @@ const DATA = /*__DATA__*/null;
     dl.append(nodo("dt", "", "Por qué"), nodo("dd", "", j.motivo));
     dl.append(nodo("dt", "", j.auditada ? "Revisada" : "Revisión"), nodo("dd", "", j.auditada ? "el " + j.fecha_verificada + ", con pedidos reales a la fuente" : "sin registro: la medimos antes de revisar las fuentes"));
     f.append(dl);
-    if (j.medida) { const a = nodo("button", "principal abrir", "Ver " + B[j.medida].c.nombre.replace(/ \(.*\)/, "") + " mes a mes"); a.onclick = () => ir(j.medida); f.append(a); }
+    if (j.medida && !conRepeticion(j.medida)) {
+      const v = B[j.medida].c.veredicto;
+      const pm = nodo("p", "sub", "Medida por este estudio: brecha al mes 1 de " + pts(v.brecha) + " puntos (intervalo de 95% por bloques de 5 km: " + pts(v.ic_bajo_bloque) + " a " + pts(v.ic_alto_bloque) + "), " + (v.se_replica ? "se replica" : "no se replica") + ". El índice es el del líquido (petróleo más condensado). Los archivos del regulador no se pueden redistribuir: no hay repetición mes a mes."); pm.style.marginTop = "12px"; f.append(pm);
+    } else if (j.medida) { const a = nodo("button", "principal abrir", "Ver " + B[j.medida].c.nombre.replace(/ \(.*\)/, "") + " mes a mes"); a.onclick = () => ir(j.medida); f.append(a); }
   }
   function fichaNivel() {
     if (!S.nivel) { fichaVacia(); return; }
@@ -864,7 +886,7 @@ const DATA = /*__DATA__*/null;
     const g = nodo("button", "", "Ver en el gráfico"); g.id = "ver-grafico"; g.setAttribute("aria-pressed", "false"); g.onclick = alternarGrafico; ac.append(g);
     el.append(ac);
     const ot = nodo("p", "otras", "Las otras dos:");
-    for (const k of IDS) if (k !== c.id) { const bt = nodo("button", "", B[k].c.nombre.replace(/ \(.*\)/, "")); bt.onclick = () => ir(k); ot.append(bt); }
+    for (const k of IDS) if (k !== c.id && conRepeticion(k)) { const bt = nodo("button", "", B[k].c.nombre.replace(/ \(.*\)/, "")); bt.onclick = () => ir(k); ot.append(bt); }
     el.append(ot);
     $("titulo-h").textContent = nombre;
     $("titulo-p").textContent = "Un hilo por pozo, mes a mes. Arrastrá para girar, rueda para acercar.";
@@ -912,6 +934,7 @@ const DATA = /*__DATA__*/null;
     if (!S.listo) await S.promesa;
     if (S.cuenca === id && S.objetivo === 1) return;
     const b = B[id];
+    if (!conRepeticion(id)) { seleccionar(b.c.jur, true); return; }
     if (!b.M) return;
     if (S.cuenca === id) { S.objetivo = 1; S.rapido = reducido; return; }
     if (S.cuenca && S.cuenca !== id) { salir(); S.pend = id; return; }
@@ -1030,7 +1053,7 @@ const DATA = /*__DATA__*/null;
 
   S.promesa = (async () => {
     if (typeof DecompressionStream === "undefined") { $("autov").textContent = "verificación de cifras: este navegador no abre los datos comprimidos"; S.webgl = false; $("sin-webgl").hidden = false; return; }
-    for (const id of IDS) await abrirCuenca(B[id]);
+    for (const id of IDS) if (conRepeticion(id)) await abrirCuenca(B[id]);
     S.listo = true; sucio = true;
     const r = autoverificar();
     window.__globo.autoverificacion = r;

@@ -1,8 +1,8 @@
 """One command for the whole chain, with timings.
 
-  uv run python -m pipeline.run_all                  # build, carga, costo, robustez, [validacion], placebo, descomposicion, diferido, sincronia, bloques, dia_inicio, carga_anual, potencia, eje_controles, eje_exposicion, eje_parada, dosis, dosis_meses, dosis_pad, potencia_dosis, robustez_operador, dias_perdidos, golpes_mismo_mes, golpes_mismo_padre, calendario_golpes, anillo, inyeccion, hijo, hijo_celdas, gas, decision, trayectorias, alcance_rama, riesgo, dosis_geometria, mecanismo, hijo_pad, causal, causal_profundo, causal_exposicion, apilado, cota_rr, [causal_profundo_colorado], [causal_profundo_wyoming], [replicacion_wyoming], inferencia, figuras, wiki, informe, report, replay, mundo, [globo], claims
+  uv run python -m pipeline.run_all                  # build, carga, costo, robustez, [validacion], placebo, descomposicion, diferido, sincronia, bloques, dia_inicio, carga_anual, potencia, eje_controles, eje_exposicion, eje_parada, dosis, dosis_meses, dosis_pad, potencia_dosis, robustez_operador, dias_perdidos, golpes_mismo_mes, golpes_mismo_padre, calendario_golpes, anillo, inyeccion, hijo, hijo_celdas, gas, decision, trayectorias, alcance_rama, riesgo, dosis_geometria, mecanismo, hijo_pad, causal, causal_profundo, causal_exposicion, causal_gradiente, confusor_instalaciones, golpes_repetidos, extraccion_golpe, apilado, cota_rr, [causal_profundo_colorado], [causal_profundo_wyoming], [replicacion_wyoming], [bc_ingest], [bc_build], [replicacion_bc], [bc_gas], [familia], inferencia, figuras, wiki, informe, report, replay, mundo, [globo], claims
   uv run python -m pipeline.run_all --with-ingest    # also download first (needs the Secretaria server)
-  uv run python -m pipeline.run_all --with-colorado  # also download and build the Colorado (DJ basin) warehouse and run its replication, dia_inicio, dias_perdidos, golpes_mismo_mes and golpes_mismo_padre there; opt-in, needs the network
+  uv run python -m pipeline.run_all --with-colorado  # also download and build the Colorado (DJ basin) warehouse and run its replication, dia_inicio, dias_perdidos, golpes_mismo_mes and golpes_mismo_padre there, plus the BC Montney ingest and build; opt-in, needs the network
   uv run python -m pipeline.run_all --only build,wiki
   uv run python -m pipeline.run_all --skip report,replay
   uv run python -m pipeline.run_all --list
@@ -83,9 +83,14 @@ PASOS: list[Paso] = [
     Paso("causal_profundo", "pipeline.causal_profundo"),
     # Water by operator: reads causal's design and replicacion_operadores' rows (it recomputes them; it does not read their marts)
     Paso("replicacion_operadores_agua", "pipeline.replicacion_operadores_agua"),
+    Paso("potencia_operadores", "pipeline.potencia_operadores"),   # reads mart_causal_profundo_d6 (control and D2)
     # D10 to D12 read causal_profundo's D4 to D6 and the trajectory pairs; the Rambachan-Roth bound reads mart_causal_veredicto
     Paso("causal_exposicion", "pipeline.causal_exposicion"),
+    Paso("causal_gradiente", "pipeline.causal_gradiente"),
+    Paso("balance_agua", "pipeline.balance_agua"),   # D2 water mass balance: checks D2 against mart_causal_profundo_d6
+    Paso("confusor_instalaciones", "pipeline.confusor_instalaciones"),   # X2: D2 split by whether the children share the parent's operator; not in the family
     Paso("golpes_repetidos", "pipeline.golpes_repetidos"),   # R1: reads mart_causal_veredicto (D2) and the D3 draws; inferencia adds its row to the family
+    Paso("extraccion_golpe", "pipeline.extraccion_golpe"),   # X1: D2 without parents whose lift type changes around the hit; not in the family
     Paso("apilado", "pipeline.stacked"),
     Paso("cota_rr", "pipeline.cota_rr"),   # its page reads E's bound from mart_apilado
     Paso("cota_rr_condicional", "pipeline.cota_rr_condicional"),   # reads mart_cota_rr for the union side
@@ -120,6 +125,14 @@ PASOS: list[Paso] = [
     Paso("mundo", "pipeline.mundo"),
     Paso("globo", "pipeline.globo", solo_con_colorado=True,   # needs the Colorado warehouse too, built earlier with --with-colorado
          requiere="data/wyoming/warehouse.duckdb"),
+    # BC Montney, phase 1: download (BCER terms: raw never redistributed) and build its warehouse; the replication is phase 2.
+    # After every Colorado step: correr() stops at the first failure, so a BCER download failure cannot block Colorado.
+    Paso("bc_ingest", "pipeline.bc.ingest", solo_con_colorado=True),
+    Paso("bc_build", "pipeline.bc.build", solo_con_colorado=True),
+    # BC phase 2: the replication under the fixed rule (b13c00e, amendment 5cd04f7); then the basin family page again with BC in it.
+    Paso("replicacion_bc", "pipeline.replicacion", args=("--cuenca", "bc"), requiere="data/bc/warehouse.duckdb"),
+    Paso("bc_gas", "pipeline.bc.gas", requiere="data/bc/warehouse.duckdb"),   # the gas cut, no verdict, after the BC page
+    Paso("familia", "pipeline.familia", requiere="data/bc/warehouse.duckdb"),
     Paso("claims", "pipeline.claims"),
 ]
 

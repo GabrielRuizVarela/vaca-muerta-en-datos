@@ -2,22 +2,23 @@
 
 ## Resumen
 
-Medimos qué les pasa a los pozos que ya producían (los padres) cuando se fractura un pozo nuevo (el hijo) a menos de 1 km.
-Usamos solo el dato público mensual de la Secretaría de Energía, en toda la cuenca: 2.094 eventos.
+Cuando se fractura un pozo nuevo (el hijo) a menos de 1 km de pozos que ya producían (los padres), el corte de agua del padre sube 13,8 puntos porcentuales en el mayor de los meses 0 y 1 (447 padres) y sigue arriba en los meses 6 a 12, a cerca de la mitad del pico.
+Lo medimos con solo el dato público mensual de la Secretaría de Energía, en toda la cuenca: 2.094 eventos.
+La suba del agua es la única afirmación causal, con supuestos nombrados: medida mes a mes (no como el mayor de dos meses), aguanta una cota de Rambachan y Roth del tamaño del mayor salto previo, sigue cuando la serie se corta en la segunda fractura a menos de 1 km, vuelve a aparecer cuando una fractura posterior golpea a un padre ya golpeado y se repite en Colorado, donde no depende de un solo operador pero no es pareja entre ellos (con los pozos de PDC, el de más tratados, no se distingue de cero; Wyoming no permite probarla).
+En Vaca Muerta depende de los pozos de YPF.
+El petróleo viene segundo, y es una huella medida, no una causa demostrada.
 Primero, el padre deja de producir días: el mes de la fractura, entre 79 y 88% de la caída son días sin producir: dos maneras de contar, sin y con los meses en que el padre estuvo cerrado todo el mes.
 Así se vería un cierre preventivo del operador.
 Después rinde menos por día.
 Un mes después de la fractura, los padres rinden entre 19 y 23 puntos menos que pozos de control a 2 a 5 km.
 Cerca de la mitad de la caída del volumen ya es menos petróleo por día producido.
 A los 6 meses la brecha baja a menos de 5 puntos, pero con medias de logaritmos el intervalo de la brecha del volumen todavía queda entero por debajo de cero: no está probado que el petróleo que falta llegue después.
-El agua sigue arriba, a cerca de la mitad del pico: el corte de agua del padre sube 13,8 puntos porcentuales en el mayor de los meses 0 y 1 (447 padres) y sigue arriba en los meses 6 a 12.
-La caída del petróleo es una huella medida, no una causa demostrada.
-La suba del agua es causal con supuestos nombrados; medida mes a mes (no como el mayor de dos meses), aguanta una cota de Rambachan y Roth del tamaño del mayor salto previo, sigue cuando la serie se corta en la segunda fractura a menos de 1 km, se repite en Colorado, donde no depende de un solo operador pero no es pareja entre ellos (con los pozos de PDC, el de más tratados, no se distingue de cero; Wyoming no permite probarla), y en Vaca Muerta depende de los pozos de YPF.
+Con controles que van a recibir un hijo más tarde, la caída del primer mes no se distingue de cero.
 El dato mensual no separa un cierre preventivo de un daño; los datos diarios y los registros de cierres de un operador sí. Una parte del estudio corre en su máquina sobre su dato mensual: la brecha del estudio de eventos, el modelo de dosis y, como lee el agua mensual opcional, el diseño del corte de agua. No parte la caída en días y caudal. Si el operador los trae, también lee el diario de producción y el registro de cierres y los agrega (días con producción y horas cerradas por mes); no estima ningún efecto con ellos.
 
 ## 1. Pregunta
 
-Cuando se fractura un pozo nuevo (el hijo), ¿los pozos vecinos que ya producían (los padres) rinden menos que pozos parecidos más lejos? La pregunta se responde solo con datos abiertos, y el trabajo dice qué se puede afirmar con ellos y qué no.
+Cuando se fractura un pozo nuevo (el hijo), ¿los pozos vecinos que ya producían (los padres) rinden menos que pozos parecidos más lejos? La pregunta se responde solo con datos abiertos, y el trabajo dice qué se puede afirmar con ellos y qué no. La respuesta más firme no está en el petróleo sino en el agua: el corte de agua del padre sube y sigue arriba, y es la única afirmación causal del trabajo. La caída del petróleo viene segunda: se mide contra un control, pero es una huella y no una causa demostrada.
 
 ## 2. Datos
 
@@ -165,6 +166,12 @@ La suba es de +9,6 pp (IC 95%: +3,7 a +15,0; 408 golpes), el mayor de los meses 
 Por orden del golpe (sin veredicto): el segundo da +12,3 pp (IC 95%: +6,1 a +20,1; 260 golpes) y del tercero en adelante +4,8 pp (IC 95%: -1,2 a +11,6; 148 golpes), un intervalo que incluye cero.
 La regla se fijó antes de calcular R1; el detalle está en [`golpes_repetidos.md`](../../wiki/hallazgos/golpes_repetidos.md).
 
+**X1.** Un cambio del sistema de extracción, medido con la etiqueta que declara el operador, no explica la suba de D2.
+Sin los padres y controles cuyo sistema de extracción cambia entre la base y el mes 1 (X1; 45 de los 658 tratados de las celdas de D2, de los que 447 entran en D2, cambian de etiqueta), D2 da +13,6 pp (IC 95%: +8,9 a +20,0; 416 tratados); la regla se fijó antes de leer la columna y el detalle está en [`extraccion_golpe.md`](../../wiki/hallazgos/extraccion_golpe.md). Un cambio de bomba sin cambio de etiqueta no se ve, y sacar los pozos que cambian puede sacar también casos en que el golpe del hijo causó el cambio.
+
+**X2.** Las instalaciones compartidas no se pueden descartar con este dato.
+Casi todos los hijos a menos de 1 km son del mismo operador que el padre (X2; de los 658 tratados de las celdas de D2, 646 tienen solo hijos del mismo operador y 12 solo hijos de otro). Con los de otro operador, que en principio no comparten batería, separador ni planta de agua con el padre, D2 queda con 11 tratados, menos del mínimo de la regla, y no da veredicto; con los del mismo operador da +13,5 pp (IC 95%: +9,2 a +19,7; 436 tratados), lo mismo que D2. La regla se fijó antes de contar ningún par y el detalle está en [`confusor_instalaciones.md`](../../wiki/hallazgos/confusor_instalaciones.md). Que la suba venga de la medición compartida en superficie sigue sin probarse ni descartarse.
+
 **D6.** La suba depende de YPF.
 Sin sus pozos el IC incluye cero.
 Con 129 tratados el IC es ancho: el dato no muestra la suba fuera de YPF ni la descarta.
@@ -225,14 +232,15 @@ Pero la misma pendiente aparece donde no hay exposición. Los controles dan -0,4
 
 ### 4.6 Replicación en otras cuencas
 
-Con el mismo estimador, los mismos filtros y una regla fijada de antemano, la brecha del mes 1 **se replica en 1 de 2 cuencas**:
+Con el mismo estimador, los mismos filtros y una regla fijada de antemano, la brecha del mes 1 **se replica en 2 de 3 cuencas**:
 
 | Cuenca | Eventos cercanos | Brecha del mes 1 (puntos) | IC 95% por bloques de 5 km | Brecha previa, mes -1 | Lectura |
 | --- | ---: | ---: | --- | ---: | --- |
 | Colorado (cuenca DJ) | 3.691 | -19,9 | -27,5 a -14,8 | -6,9 | se replica |
 | Wyoming | 353 | -2,5 | -5,5 a 2,2 | -11,9 | no se replica |
+| Columbia Británica (Montney) | 871 | -14,2 | -20,1 a -7,3 | -4,6 | se replica |
 
-En Wyoming el intervalo incluye cero y la brecha previa es mayor que la del mes 1. Las cuencas no miden lo mismo: la fecha del hijo es el inicio de fractura en Colorado y la primera terminación del regulador en Wyoming. No hay promedio ni estimación conjunta: con dos cuencas, la lectura no separa una huella que depende de la cuenca de una que se mide con más ruido en una de ellas.
+En Wyoming el intervalo incluye cero y la brecha previa es mayor que la del mes 1. Las cuencas no miden lo mismo: la fecha del hijo es el inicio de fractura en Colorado, la primera terminación del regulador en Wyoming y la primera etapa del resumen de fracturas en Columbia Británica, donde el índice es el del líquido (petróleo más condensado) en una cuenca de gas. La regla de Columbia Británica se fijó en `b13c00e` (público `e6cac0f`), con la enmienda del hijo en `5cd04f7` (público `30bf7c1`), antes de calcular ninguna cifra. No hay promedio ni estimación conjunta: con tres cuencas, la lectura no separa una huella que depende de la cuenca de una que se mide con más ruido en una de ellas.
 
 ### 4.7 Replicación por operador dentro de Vaca Muerta
 
@@ -250,20 +258,43 @@ Con los padres cercanos de cada operador contra sus propios controles, la brecha
 
 - **Brecha previa.** Los padres cercanos ya rinden menos antes de la fractura; por eso se da un rango (19 a 23) y no un número.
 - **Control que no es un cero limpio.** Los pozos del anillo de 5 a 10 km rinden 2,9 puntos más que los de 2 a 5 km (con la base de los meses -6 a -4; prueba agregada después de ver resultados); contra el anillo la brecha del mes 1 es -24,6 puntos. Si el control habitual está también afectado, lo que se mide contra él queda corto.
+- **Gradiente de distancia del agua.** Con la regla fijada antes de calcular (commit `94daa66`; [`gradiente.md`](../../wiki/hallazgos/gradiente.md)), la suba del corte de agua de D2 se apaga con la distancia del golpe, contra los mismos controles: 13,8 pp a menos de 1 km, 6,2 pp a 1 a 2 km (IC 2,1 a 11,9), -0,4 pp a 2 a 5 km (IC -3,3 a 2,7) y -3,7 pp a 5 a 10 km (IC -7,9 a 1,2); la diferencia entre la primera y la última banda es 17,4 pp (IC 9,5 a 25,5). Para el agua, el control de D2 se comporta como un cero: un padre a 2 a 5 km de su golpe no recibe agua que se distinga de cero, y con controles limpios a 5 km la suba cambia -2,9 pp (IC -14,6 a 11,3), un intervalo ancho con 72 padres, unas 13 veces el umbral de movimiento de la regla: la prueba no ve un movimiento, no lo descarta; a 10 y 20 km no hay muestra. Aclaración de la revisión: el mínimo de tratados por banda se fijó después de contar los tratados por banda y antes de calcular ninguna suba; ese mínimo es el que deja sin muestra la banda más lejana. La limitación de arriba sigue en pie para la brecha del petróleo.
+- **Sin anillos concéntricos ni distancia elegida por el dato.** Butts propone estimar el derrame con varios anillos a la vez, cada uno contra controles lejanos, y Clarke elige el ancho de esos anillos por validación cruzada. El estudio fija a mano la distancia de los padres y la de los controles, y compara contra un solo anillo exterior; no prueba que ese anillo tenga tendencia paralela con pozos todavía más lejos (sección 6.1).
 - **Sin trayectorias en el dato principal.** La distancia es entre superficies, no entre ramas.
 - **Sin producción diaria ni cierres declarados.** No se separa un golpe de un cierre dentro del mes.
 - **Permutación con media distinta de cero.** El valor p de la permutación es un piso.
 - **Pruebas múltiples.** Parte de los intervalos no tiene ajuste por comparaciones múltiples.
 - **Dos cuencas de replicación**, que además fechan el evento de forma distinta.
 
+### 6.1 Qué dice la literatura de método sobre este diseño
+
+El estudio tiene dos rasgos que la literatura reciente de diferencias en diferencias trata por separado: los hijos llegan en meses distintos (un diseño escalonado) y el efecto de un hijo puede llegar a los pozos que sirven de control (un derrame). Se leyeron siete trabajos de acceso abierto; para cada uno se dice qué problema plantea y si este estudio lo resuelve, lo resuelve en parte o no.
+
+- **de Chaisemartin y D'Haultfoeuille.** La regresión con efectos fijos de grupo y de período estima una suma ponderada de efectos en la que algunos pesos pueden ser negativos, porque usa como control a unidades ya tratadas; con efectos heterogéneos el signo puede salir al revés. *Lo resuelve en parte.* El estudio no usa esa regresión: la brecha es una diferencia de medianas alineada en el mes de cada fractura, y el diseño causal promedia efectos por celda. Pero el control del estudio de eventos se define por la distancia a un hijo, no por no haber recibido ninguno, y por eso el estimador apilado con controles limpios existe como prueba aparte.
+- **Callaway y Sant'Anna.** Definen efectos por grupo de adopción y período, comparan cada grupo con los nunca tratados o con los aún no tratados, y los agregan con pesos explícitos; admiten tendencias paralelas condicionadas a covariables y una anticipación acotada. *Lo resuelve en su mayor parte en el diseño causal.* Ese diseño compara cada padre con padres que reciben su propio hijo después del horizonte y promedia el efecto por celda de mes y grupo de edad, que es la idea de este trabajo. No usa sus estimadores doblemente robustos con covariables: el único condicionamiento es la celda.
+- **Sun y Abraham.** En un estudio de eventos con adelantos y rezagos en efectos fijos, cada coeficiente puede mezclar efectos de otros meses relativos, y eso puede fabricar una pretendencia que no existe. *No aplica de lleno.* La pretendencia de este estudio sale de medianas en bruto antes de la fractura, no de coeficientes de esa regresión, así que no puede ser ese artefacto; es una diferencia real de nivel, y por eso se informa una cota y no un valor.
+- **Borusyak, Jaravel y Spiess.** Proponen imputar el resultado sin tratamiento de cada unidad tratada con un modelo ajustado solo en observaciones no tratadas, que es eficiente con efectos heterogéneos, y separan la prueba de pretendencias de la estimación. *No lo usa.* El estudio no imputa contrafácticos ni busca el estimador más eficiente; sus intervalos salen del bootstrap por bloques espaciales. Su prueba de pretendencias tampoco es la de ellos: el estudio usa la cota de Rambachan y Roth.
+- **Butts.** Con derrames espaciales, la diferencia en diferencias habitual está sesgada por dos lados: el control recibe parte del efecto, y el tratado mezcla su efecto propio con el de sus vecinos. El sesgo por el control va en sentido contrario al derrame. La salida que formaliza es sacar del control a las unidades a menos de una distancia máxima, o estimar anillos de distancia contra controles lejanos, con tendencia paralela de cada anillo frente a esos controles lejanos. *Lo resuelve en parte.* La comparación contra el anillo exterior de la sección 6 es esa idea con un solo anillo, y da una brecha mayor, como predice el sesgo hacia cero. Falta lo demás: no se estiman varios anillos juntos, no se justifica la distancia máxima del derrame y no se prueba la tendencia paralela del anillo exterior contra pozos más lejanos. Tampoco se separa el efecto propio de un padre del de otros hijos cercanos.
+- **Clarke.** Propone una diferencia en diferencias robusta a derrames locales, con una prueba de si existen y una regla de validación cruzada que elige el ancho de las bandas de distancia con el dato, para que el investigador no elija el corte. *No lo resuelve.* Las distancias del estudio se fijaron a mano antes de correr; eso protege contra elegirlas por el resultado, pero no dice si son las que el dato pide.
+- **Roth, Sant'Anna, Bilinski y Poe.** Su revisión ordena la literatura por el supuesto que relaja: tiempos escalonados, violaciones de tendencias paralelas e inferencia. Advierte que una prueba de pretendencias tiene poca potencia y que condicionar en ella sesga, y señala que casi toda la literatura supone que no hay derrames. *Lo resuelve en parte.* El estudio responde a la pretendencia con la cota de Rambachan y Roth en lugar de una prueba de pasa o no pasa, e infiere con bootstrap por bloques espaciales. El derrame queda donde la revisión lo deja: como frontera abierta.
+
+En suma, el diseño escalonado está razonablemente cubierto por el diseño causal; el derrame sobre los controles, que es la principal limitación del estudio, está medido con un solo anillo y no estimado.
+
 ## 7. Reproducibilidad
 
-**Código:** el código y el libro de hipótesis son públicos en https://github.com/GabrielRuizVarela/vaca-muerta-en-datos, una copia con una historia propia y resumida. Cada regla fijada cita el commit en que se fijó en el historial de trabajo, que no se publica y se comparte con quien lo pida, así que esos commits no están en la copia; `docs/reglas-fijadas.md` conserva la fecha, el asunto y el texto de cada regla citada. Cada cifra con claim se recalcula del warehouse con `pipeline.claims`, que falla si alguna cambia; la prueba de cifras sueltas exige un claim para cada número del README, del resumen para el operador, de `limites.md`, del caso y de este paper. Las cifras de otros trabajos no se recalculan: llevan su fuente. Los datos de entrada son públicos.
+**Código:** el código y el libro de hipótesis son públicos en https://github.com/GabrielRuizVarela/vaca-muerta-en-datos, una copia con una historia propia y resumida. Cada regla fijada cita el commit en que se fijó en el historial de trabajo, que no se publica y se comparte con quien lo pida, así que esos commits no están en la copia; `docs/reglas-fijadas.md` conserva la fecha, el asunto y el texto de cada regla citada. Al final, una tabla generada da para cada regla la primera hora en que GitHub registró su commit en el repositorio de trabajo (una corrida de CI o la fusión de un PR), que no se puede escribir desde git. Ese repositorio es privado, así que esos registros no se ven desde la copia pública; a quien lo pida se le da acceso de lectura para comprobarlos contra la API de GitHub; en la mayoría la regla y su primer resultado llegaron a GitHub juntos, y ese registro no los separa. Cada cifra con claim se recalcula del warehouse con `pipeline.claims`, que falla si alguna cambia; la prueba de cifras sueltas exige un claim para cada número del README, del resumen para el operador, de `limites.md`, del caso y de este paper. Las cifras de otros trabajos no se recalculan: llevan su fuente. Los datos de entrada son públicos.
 
 ## 8. Referencias de método
 
 - Rambachan, A. y Roth, J. (2023). A More Credible Approach to Parallel Trends. *Review of Economic Studies*, 90(5), 2555-2591. doi:10.1093/restud/rdad018.
 - Andrews, I., Roth, J. y Pakes, A. (2023). Inference for Linear Conditional Moment Inequalities. *Review of Economic Studies*, 90(6), 2763-2791. doi:10.1093/restud/rdad004.
+- de Chaisemartin, C. y D'Haultfoeuille, X. (2020). Two-Way Fixed Effects Estimators with Heterogeneous Treatment Effects. *American Economic Review*, 110(9), 2964-2996. doi:10.1257/aer.20181169. Leído en arXiv:1803.08807v7.
+- Callaway, B. y Sant'Anna, P. H. C. (2021). Difference-in-Differences with Multiple Time Periods. *Journal of Econometrics*, 225(2), 200-230. Leído en arXiv:1803.09015v4.
+- Sun, L. y Abraham, S. (2021). Estimating Dynamic Treatment Effects in Event Studies with Heterogeneous Treatment Effects. *Journal of Econometrics*, 225(2), 175-199. Leído en arXiv:1804.05785.
+- Borusyak, K., Jaravel, X. y Spiess, J. Revisiting Event Study Designs: Robust and Efficient Estimation. arXiv:2108.12419v5.
+- Butts, K. Difference-in-Differences with Spatial Spillovers. arXiv:2105.03737v3.
+- Clarke, D. Estimating Difference-in-Differences in the Presence of Spillovers. MPRA Paper No. 81604, Universidad de Santiago de Chile.
+- Roth, J., Sant'Anna, P. H. C., Bilinski, A. y Poe, J. What's Trending in Difference-in-Differences? A Synthesis of the Recent Econometrics Literature. arXiv:2201.01194v3.
 - Rambachan, A. y Roth, J. HonestDiD, paquete de R, versión 0.2.8. https://github.com/asheshrambachan/HonestDiD.
 
 Qué se leyó de cada una: `docs/proceso/antecedentes-leidos.md`, sección 14.

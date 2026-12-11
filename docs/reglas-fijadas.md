@@ -2,7 +2,7 @@
 
 Este repositorio es una copia con una historia propia y resumida: el historial de trabajo no se publica, y los commits que se citan no están en esta copia. Las cifras y los textos citan, sin embargo, el commit en que se fijó cada regla. Este archivo conserva, para cada commit citado, su fecha en UTC, su asunto, los archivos que tocó y el texto que agregó, de modo que se pueda leer la regla tal como se escribió y comprobar el orden de las fechas sin el historial. El historial completo se comparte a pedido.
 
-Cómo se armó: `git log` y `git show` de cada commit citado en el README, los docs, la wiki y el código del repositorio de trabajo (48 commits; 38 se citan en esta copia fuera de este archivo y 10 solo en documentos de trabajo que no se publican), ordenados por fecha. Es una lectura mecánica: para los commits que fijan una regla (asunto con «regla», «fijada», «antes de calcular» o «aclaración») se copia el texto que agregaron, hasta 60 líneas por archivo y 3 archivos, sin los archivos generados (datos, wiki, sitio, PDF) ni el plan de trabajo, que no se publica; las dos reglas de la cota condicional (`de19052` y su enmienda `55a709a`) se copian enteras, porque sus primeras 60 líneas dejaban afuera las puertas de la validación y una frase que el texto no siguió; el commit de las reglas de D a J muestra completos sus cinco archivos de `pipeline/`, uno por regla, y no sus tests. Las reglas de `06f7720` y `b1479a8` se copian completas, sin el tope de 60 líneas. Los demás commits citados solo listan fecha, asunto y archivos. La línea «primer commit posterior que toca los mismos archivos» da el primer commit, sin contar merges, que desciende del citado y cambia alguno de sus archivos (`git log --ancestry-path --no-merges`): dice cuánto tiempo pasó entre la regla y el código que vino después, a veces minutos, y no prueba cuándo se calculó cada cifra. Los merges sin cambios propios no tienen esa línea. Dos notas agregadas a mano, marcadas así, registran esa frase y por qué está `2ffa2ef`, que no fija una regla.
+Cómo se armó: `git log` y `git show` de cada commit citado en el README, los docs, la wiki y el código del repositorio de trabajo (55 commits; 45 se citan en esta copia fuera de este archivo y 10 solo en documentos de trabajo que no se publican), ordenados por fecha. Es una lectura mecánica: para los commits que fijan una regla (asunto con «regla», «fijada», «antes de calcular» o «aclaración») se copia el texto que agregaron, hasta 60 líneas por archivo y 3 archivos, sin los archivos generados (datos, wiki, sitio, PDF) ni el plan de trabajo, que no se publica; las dos reglas de la cota condicional (`de19052` y su enmienda `55a709a`) se copian enteras, porque sus primeras 60 líneas dejaban afuera las puertas de la validación y una frase que el texto no siguió; el commit de las reglas de D a J muestra completos sus cinco archivos de `pipeline/`, uno por regla, y no sus tests. Las reglas de `06f7720` y `b1479a8` se copian completas, sin el tope de 60 líneas. Los demás commits citados solo listan fecha, asunto y archivos. La línea «primer commit posterior que toca los mismos archivos» da el primer commit, sin contar merges, que desciende del citado y cambia alguno de sus archivos (`git log --ancestry-path --no-merges`): dice cuánto tiempo pasó entre la regla y el código que vino después, a veces minutos, y no prueba cuándo se calculó cada cifra. Los merges sin cambios propios no tienen esa línea. Dos notas agregadas a mano, marcadas así, registran esa frase y por qué está `2ffa2ef`, que no fija una regla.
 
 ## `94580fd` · 2026-11-15 07:30 UTC
 
@@ -3442,6 +3442,1060 @@ regla dejaba abiertas, sin cambiar nada de lo fijado arriba:
      (causal_profundo.celdas_por_mascara, mismos controles, mismos sorteos); sin veredicto.
 ~~~
 
+## `24ecc27` · 2026-11-30 00:19 UTC
+
+**Asunto:** X1: regla de cambio de extraccion alrededor del golpe fijada antes de calcular
+
+**Archivos:** `pipeline/extraccion_golpe.py`
+
+**Primer commit posterior que toca los mismos archivos:** `7c618f7` · 2026-11-30 02:19 UTC · X1: estimador, pruebas, claims, pagina wiki y frase en el paper (no lo explica: D2 sin cambios de extraccion +13,6)
+
+Texto agregado en `pipeline/extraccion_golpe.py`:
+
+~~~
+"""Cambio de extraccion alrededor del golpe (X1): explica la suba del corte de agua de D2 un cambio del sistema de extraccion?
+
+Se corre despues de pipeline.causal (lee mart_causal_veredicto):  uv run python -m pipeline.extraccion_golpe
+
+REGLA FIJADA ANTES DE CALCULAR (2026-11-29, chequeo de robustez de D2 pedido por el consejo de Fable: la primera pregunta de
+un operador ante +13,8 puntos de agua es "no le pusieron una bomba al padre?"). Este commit trae solo la regla, las constantes
+y el veredicto; no se leyo ningun valor de `extraccion` (stg_produccion.extraccion, tipoextraccion de la fuente), ninguna
+cuenta de cambios, ningun efecto. Si algo resulta ambiguo al construirlo, se corrige en un commit nuevo que lo diga (un
+parrafo "ACLARACION"), nunca despues de ver una cifra.
+
+1. Lo que se conocia al fijarla. D2: ATT_W +13,8 puntos con 447 tratados (mart_causal_veredicto). Que `extraccion` esta en
+   staging (pipeline/sql/01_staging.sql) y que ningun analisis la usa. Nada de su contenido: ni sus valores, ni cuantos meses
+   la tienen, ni cuantas veces cambia.
+
+2. Hipotesis. El corte de agua del padre sube en los meses 0 y 1 despues del golpe porque en esos meses (o justo antes)
+   cambio su sistema de extraccion (por ejemplo de surgencia natural a bombeo), no por el hijo. Si es asi, el efecto de D2
+   tiene que caer cuando se sacan los pozos cuyo sistema cambio alrededor del golpe.
+
+3. Etiqueta mensual. Para cada (pozo, mes) de stg_produccion, la etiqueta es lower(trim(extraccion)); vacia o nula es "sin
+   dato". Si un pozo tiene varias filas en el mes con etiquetas distintas, la etiqueta del mes es la mas frecuente (empate:
+   la primera en orden alfabetico).
+
+4. Ventana del golpe. Para un pozo de una celda de D2 con mes de golpe g: los meses g - 6 a g + 1, de la base de W (g - 6 a
+   g - 4) a los meses de resultado de dW (g y g + 1). El pozo tiene dato si hay etiqueta en al menos un mes de la base y en
+   al menos un mes de resultado. CAMBIA si tiene dato y entre las etiquetas de los meses g - 6 a g + 1 hay mas de una
+   distinta. Vale igual para tratados y controles, con el g de su celda.
+
+5. Cortes (todos con las celdas de D2 de causal_exposicion.preparar, los sorteos W de D3 y dW con k = 0, como D2):
+   (a) Tasa de cambio: tratados menos controles del indicador CAMBIA (0 o 1, en puntos porcentuales), solo pozos con dato,
+       pesado por tratados y con IC de bootstrap por bloques (causal_profundo.estimar_valores). Sin veredicto.
+   (b) ATT_W sin cambios: D2 con solo los tratados y los controles con dato que NO cambian. Es la cifra del veredicto.
+   (c) ATT_W solo con dato: D2 con solo los pozos con dato (cambien o no), para separar el efecto de la cobertura del de
+       sacar a los que cambian. Sin veredicto.
+   Las celdas que quedan con menos de MIN_CONTROLES_CELDA controles salen, como en D2.
+
+6. Veredicto (`veredicto_x1(n_dato, n_d2, n_cambian, n_sin, bajo, alto, est, att_d2)`, en este orden):
+   * V_SIN_DATO = "el dato no alcanza" si los tratados de D2 con dato son menos de FRACCION_DATO_MIN = 0,5 de los n_d2
+     tratados de D2 (leido de mart_causal_veredicto);
+   * V_RARO = "el sistema casi nunca cambia" si los tratados con dato que cambian son menos de MIN_CAMBIOS = 20: con tan
+     pocos no pueden mover un promedio de cientos, y se publica (b) igual;
+   * V_SIN_MUESTRA si n_sin (tratados de (b) con dW en celdas con controles) < MIN_TRATADOS = 300, el minimo de D2;
+   * V_EXPLICA = "lo explica" si el IC de (b) incluye cero, o si su IC alto < FRACCION_CURA (0,5) x att_d2;
+   * V_NO_EXPLICA = "no lo explica" si el IC bajo de (b) > UMBRAL_AGUA_PP y su estimacion >= FRACCION_CURA x att_d2;
+   * V_NO_FIRME en otro caso.
+   att_d2 es el ATT_W de D2 leido de mart_causal_veredicto en la corrida, nunca escrito a mano.
+
+7. Lo que se publica en cualquier caso. La pagina wiki/hallazgos/extraccion_golpe.md, generada por el modulo, con el
+   veredicto, (a), (b), (c), el ATT_W de D2 con que se compara, y las cuentas: tratados y controles de D2, cuantos con dato,
+   cuantos cambian, y las etiquetas de extraccion mas frecuentes entre los que cambian (de cual a cual, hasta cinco pares).
+   Si el veredicto es V_SIN_DATO o V_RARO se dice tal cual: el dato no puede contestar la pregunta, o la contesta porque el
+   cambio casi no existe. Una frase en los textos que discuten la robustez de D2 cita el veredicto. Mart:
+   `mart_extraccion_golpe` (parte, corte, n, est, ic) y `mart_extraccion_golpe_veredicto` (columnas de
+   causal_exposicion.COLS_VEREDICTO).
+
+8. Pruebas multiples. X1 es un chequeo de robustez de D2, no una hipotesis nueva: no entra en
+   pipeline.inferencia.FAMILIA_CONFIRMATORIA y no cambia el k de Holm.
+
+9. Lo que no dice. La etiqueta es la que declara el operador a la Secretaria, mes a mes; un cambio de equipo sin cambio de
+   etiqueta (otra bomba del mismo tipo, otro regimen de bombeo) no se ve. Sacar a los que cambian es condicionar en algo
+   que el golpe podria causar (el operador pone una bomba porque el hijo lo ahogo): si (b) cae, no separa "la bomba causa el
+   agua" de "el hijo causa el agua y la bomba", y la pagina lo dice.
+"""
+from __future__ import annotations
+
+from pipeline.causal import MIN_CONTROLES_CELDA, MIN_TRATADOS, UMBRAL_AGUA_PP, V_NO_FIRME, V_SIN_MUESTRA
+from pipeline.causal_profundo import FRACCION_CURA
+
+REGLA_HEREDADA = {"MIN_CONTROLES_CELDA": MIN_CONTROLES_CELDA, "MIN_TRATADOS": MIN_TRATADOS,
+                  "UMBRAL_AGUA_PP": UMBRAL_AGUA_PP, "FRACCION_CURA": FRACCION_CURA}
+
+# ---- regla fijada (no cambiar despues de ver cifras)
+VENTANA = (-6, 1)                     # meses relativos a g: de la base de W a los meses de resultado de dW
+MESES_BASE = (-6, -4)
+MESES_RESULTADO = (0, 1)
+FRACCION_DATO_MIN = 0.5
+MIN_CAMBIOS = 20
+DISENO_X1 = "X1"
+
+V_SIN_DATO = "el dato no alcanza"
+V_RARO = "el sistema casi nunca cambia"
+V_EXPLICA = "lo explica"
+V_NO_EXPLICA = "no lo explica"
+
+
+def veredicto_x1(n_dato: int, n_d2: int, n_cambian: int, n_sin: int, bajo: float, alto: float, est: float,
+                 att_d2: float) -> str:
+    """Veredicto de X1 en el orden de la regla (punto 6)."""
+    if n_dato < FRACCION_DATO_MIN * n_d2:
+        return V_SIN_DATO
+    if n_cambian < MIN_CAMBIOS:
+        return V_RARO
+    if n_sin < MIN_TRATADOS:
+        return V_SIN_MUESTRA
+    if bajo <= 0 <= alto or alto < FRACCION_CURA * att_d2:
+        return V_EXPLICA
+    if bajo > UMBRAL_AGUA_PP and est >= FRACCION_CURA * att_d2:
+        return V_NO_EXPLICA
+    return V_NO_FIRME
+~~~
+
+## `b13c00e` · 2026-11-30 02:10 UTC
+
+**Asunto:** BC Montney: regla fijada de la replicacion antes de calcular ninguna cifra de BC (D161 b)
+
+**Archivos:** `pipeline/bc/__init__.py`
+
+**Primer commit posterior que toca los mismos archivos:** ninguno hasta `HEAD`
+
+Texto agregado en `pipeline/bc/__init__.py`:
+
+~~~
+"""Columbia Britanica (Montney): la tercera cuenca de la replicacion fuera de Vaca Muerta, con la regla fijada antes de medir nada.
+
+Fuente: BC Energy Regulator (BCER, antes BCOGC), archivos masivos sin cuenta en https://iris.bcogc.ca/download/: produccion mensual
+por pozo, terminacion y pool (prod_csv.zip), resumen de fracturas por etapa (hydraulic_fracture_csv.zip), relevamientos
+direccionales (dir_survey_csv.zip) y el archivo de pozos con la ubicacion de superficie (wells.csv dentro de drill_csv.zip).
+Decision del dueno D161, respuesta "b" (2026-11-29): se arma la cuenca y se publican tablas y figuras derivadas, nunca los crudos.
+
+    uv run python -m pipeline.bc.ingest    # baja a data/bc/raw (git-ignorado) con curl -C - y manifiesto de sha256 y terminos
+    uv run python -m pipeline.bc.build     # data/bc/warehouse.duckdb (tablas del contrato de pipeline.replicacion)
+
+Fase 1 (este tramo): ingesta, tablas base y esta regla. NO calcula brecha, indice ni rendimiento alguno de BC. La fase 2 aplica
+esta regla sin cambiarla, despues de que el commit que la fija este en el repositorio publico.
+
+REGLA FIJADA ANTES DE CORRER (2026-11-29, antes de calcular ninguna brecha, indice o caudal relativo de BC; no se cambia despues
+de ver resultados; se publican todos los resultados, favorables o no). Es la regla de `replicacion_colorado` y
+`replicacion_wyoming` (pipeline/replicacion.py, pipeline/colorado/__init__.py, pipeline/wyoming/__init__.py): este archivo solo
+dice como se leen los campos de BCER dentro de ella. Filtros, bandas, lectura y semillas no se tocan: las constantes de abajo se
+importan de Colorado y un test las compara. Lo que se sabia al fijarla: solo conteos de filas, pozos, etapas, relevamientos y pads
+de la exploracion de las fuentes (docs/bc-montney-fuentes.md); ninguna serie de produccion de un pozo se miro.
+
+Identidad del pozo:
+  * pozo_id = WA num (numero de autorizacion del pozo de BCER) como entero. Es la clave comun de los cuatro archivos. Las filas de
+    produccion de un pozo y mes (varias terminaciones y pools) se SUMAN; los dias efectivos son el maximo entre esas filas, topado
+    en el largo del mes.
+
+Pools: solo Montney y Doig. Se suman las filas de produccion con Formtn_code en FORMACIONES_MONTNEY_DOIG (los codigos cuya
+descripcion en codes.csv dice MONTNEY o DOIG: 4900 DOIG, 4905 DOIG SAND, 4980 DOIG PHOSPHATE BEDS, 4990 BLUESKY-GETHING-MONTNEY,
+4995 LOWER CHARLIE LAKE/MONTNEY, 4997 DOIG PHOSPHATE-MONTNEY, 5000 MONTNEY). Un pozo sin filas de esos codigos no esta en la
+produccion del warehouse y no es hijo, padre ni control. La produccion se lee desde 2007-01 (miembros zone_prd_2007_to_2015,
+2016_to_2024 y 2025_to_present); el primer mes de produccion esta censurado en 2007-01.
+
+Unidades: el regulador publica en m3 y miles de m3 (e3m3), no hay conversion. El "petroleo" del warehouse de BC (columna
+petroleo_m3, la que lee el estimador sin cambios) es el liquido de hidrocarburo: Oil_prod_vol + Cond_prod_vol. Montney es una
+cuenca de gas y condensado (306 pozos Montney/Doig con petroleo y 5.516 con condensado en la exploracion): sin el condensado el
+estimador no tendria padres. El gas (Gas_prod_vol, e3m3) va a gas_miles_m3 y el agua (Water_prod_vol) a agua_m3.
+
+Ubicacion: latitud y longitud de superficie NAD83 de wells.csv (Surf Nad83 Lat como GGMMSSss, Surf Nad83 Long como GGGMMSSss,
+longitud oeste negativa). Sin ese dato, el pozo no tiene ubicacion. Las distancias son entre ubicaciones de superficie, como en
+las otras cuencas.
+
+Pozo horizontal (relevamientos direccionales, una sola vez): por cada evento de perforacion del pozo, largo de rama = profundidad
+medida maxima menos minima entre las estaciones con inclinacion de al menos 80 grados; el largo del pozo es el maximo entre sus
+eventos. Horizontal si ese largo es de al menos 457,2 m (los 1.500 ft del proxy de Colorado). Sin relevamiento, no es horizontal.
+
+Hijo (el pozo que se fractura):
+  * Fecha de fractura = la COMPLTN DATE mas antigua del pozo en hydraulic_fracture.csv (una fila por etapa; fecha DD-MON-AA, siglo
+    20AA porque el archivo empieza en 2013). Un refrac de un pozo con fractura anterior en el archivo no es un hijo nuevo.
+  * Ventana: fractura en un mes entre 2018-07 y 2024-06 (inclusive), el pozo con ubicacion, horizontal y con liquido Montney/Doig.
+  * Fecha dudosa: si la fractura cae mas de 30 dias despues del primer mes con produccion (gas o liquido mayor que cero), el pozo se
+    marca "fecha dudosa", se excluye de los hijos y se cuenta.
+
+Padre, bandas y controles: identicos a Colorado, Wyoming y Vaca Muerta. Padre con ubicacion, distinto del hijo, a menos de 5 km,
+con primer liquido al menos 6 meses antes del mes de fractura y caudal medio de liquido por dia calendario en los meses -3 a -1
+mayor que 1 m3/d. Corte principal con SOLO padres horizontales; el corte con todos los padres se publica al lado. Evento = (padre,
+mes de fractura); el hijo mas cercano fija la banda: cercano a menos de 1 km, control de 2 a 5 km, intermedio de 1 a 2 km (fuera
+de la brecha). Pads: ubicaciones a menos de 50 m (componentes conexos), como en Colorado.
+
+Lectura (hipotesis `replicacion_bc`, identica a `replicacion_colorado` y `replicacion_wyoming`): se replica si la brecha del mes 1
+(mediana del indice de liquido de los padres cercanos menos la de los controles, base de los meses -3 a -1) es negativa con un IC
+95% por bloques espaciales de 5 km (limite superior menor que 0) Y la brecha previa con base limpia (mes -1, base de los meses -6 a
+-4) es menor, en valor absoluto, que la del mes 1. Valor = max(limite superior del IC, |brecha previa limpia| - |brecha del mes 1|);
+se replica si es < 0. Mismo estimador, mismos filtros, mismas semillas. Se publica la tabla `mart_replicacion_bc` (una fila con
+k = 1) con brecha, ic_alto y brecha_previa_limpia.
+  * Al lado, sin veredicto y sin cambiar la lectura: el mismo corte con el gas (e3m3 por dia calendario, base mayor que 1 e3m3/d)
+    en lugar del liquido, porque el gas es el producto principal de Montney.
+  * Si la cuenca no se puede medir (menos de 30 hijos o menos de 30 controles tras los filtros), entra en la lectura de la familia
+    como "no se pudo medir" con el motivo escrito, y no se cambia ninguna regla para salvarla.
+  * Familia: BC entra en la familia de replicaciones (pipeline/familia.py) por esta regla, antes de ver su resultado, por la
+    decision D161 del dueno; la fase 2 la agrega a FAMILIA junto con su resultado y no la quita despues de verlo.
+
+Se publica en cualquier caso: la pagina de la replicacion de BC con la lectura ("se replica", "no se replica" o "no se pudo
+medir"), la tabla mart_replicacion_bc, los recuentos de hijos, eventos cercanos y controles, el corte de gas y la serie por mes,
+con la cita de esta regla. Nada de BC se redistribuye crudo: los terminos de BCER (https://www.bc-er.ca/terms/) dicen que el
+material "may not be reproduced or redistributed without the prior written permission of the Province"; raw queda afuera de git,
+de las releases y de la copia publica, y solo se publican cifras y figuras derivadas.
+
+Que NO es: BCER y Vaca Muerta difieren en producto (gas y condensado frente a petroleo), en la convencion de reporte (una fila por
+terminacion, pool y mes), en la geometria (ramas largas: la distancia de superficie no es la del tramo fracturado) y en la fecha
+(primera etapa del resumen de fracturas). Ninguna cifra de este tramo es una brecha, ni un rendimiento, ni una afirmacion causal.
+"""
+from __future__ import annotations
+
+from pipeline import colorado as C
+
+# Reglas numericas (las usa pipeline.bc.build; cambiarlas despues de ver resultados rompe la preregistracion).
+FORMACIONES_MONTNEY_DOIG = ("4900", "4905", "4980", "4990", "4995", "4997", "5000")
+INCLINACION_HORIZONTAL_GRADOS = 80.0
+RAMA_MIN_M = 457.2                       # 1.500 ft, el proxy de Colorado
+PRODUCCION_DESDE = "2007-01-01"
+BASE_MIN_GAS_MILES_M3_D = 1.0            # corte de gas, sin veredicto
+VENTANA_FRAC = C.VENTANA_FRAC
+FECHA_DUDOSA_DIAS = C.FECHA_DUDOSA_DIAS
+EDAD_MIN_MESES = C.EDAD_MIN_MESES
+KM_CERCANO = C.KM_CERCANO
+KM_CONTROL = C.KM_CONTROL
+KM_MAX = C.KM_MAX
+BASE_MIN_M3_D = C.BASE_MIN_M3_D
+PAD_KM = C.PAD_KM
+KM_POR_GRADO = C.KM_POR_GRADO
+MIN_HIJOS = 30
+MIN_CONTROLES = 30
+~~~
+
+## `5cd04f7` · 2026-11-30 02:35 UTC
+
+**Asunto:** BC Montney: enmienda de la regla fijada del hijo antes de calcular ninguna cifra de BC (produccion Montney/Doig, fecha dudosa desde gas o liquido)
+
+**Archivos:** `pipeline/bc/__init__.py`
+
+**Primer commit posterior que toca los mismos archivos:** ninguno hasta `HEAD`
+
+Texto agregado en `pipeline/bc/__init__.py`:
+
+~~~
+  * Ventana: fractura en un mes entre 2018-07 y 2024-06 (inclusive), el pozo con ubicacion, horizontal y con produccion
+    Montney/Doig (gas o liquido mayor que cero en algun mes; enmienda del 2026-11-29, ver abajo).
+Enmienda del 2026-11-29 al hijo (antes de calcular: ninguna cifra de BC, ni brecha, ni hijo contado, ni evento, ni control se
+calculo antes de esta enmienda; la fase 2 todavia no corrio). El texto de b13c00e pedia al hijo "liquido Montney/Doig"; queda asi:
+  * El hijo pide produccion Montney/Doig de cualquier producto, no liquido. Motivo: el resumen de fracturas de BCER trae pozos de
+    todas las formaciones, y la produccion Montney/Doig es la unica prueba de que el pozo es de esa formacion (en Colorado el
+    archivo ya es de la cuenca y el hijo no pide produccion). Un hijo de gas seco fractura igual cerca de los padres: pedirle liquido
+    lo sacaria sin razon, porque el indice que lee el estimador es el de los padres. Los hijos sin liquido se cuentan
+    (hijos_sin_liquido), como Colorado cuenta hijos_sin_produccion.
+  * La fecha dudosa se mide desde el primer mes con produccion de gas o liquido, no desde el primer mes con liquido como en
+    Colorado. Motivo: en una cuenca de gas un pozo que ya produjo gas antes de la fractura registrada tiene la fecha tan dudosa como
+    un pozo de petroleo de Colorado que ya produjo petroleo; medirla solo desde el liquido dejaria pasar esas fechas.
+  * Fuera de estos dos puntos el hijo es el de Colorado.
+
+~~~
+
+## `4fe4d1e` · 2026-11-30 03:52 UTC
+
+**Asunto:** X2: regla de instalaciones compartidas (hijo de otro operador) fijada antes de calcular
+
+**Archivos:** `pipeline/confusor_instalaciones.py`
+
+**Primer commit posterior que toca los mismos archivos:** `027e542` · 2026-12-11 00:00 UTC · X2: estimador, pruebas, claims, pagina wiki y frase en el paper (sin muestra: 11 padres con hijo de otro operador)
+
+Texto agregado en `pipeline/confusor_instalaciones.py`:
+
+~~~
+"""Instalaciones compartidas (X2): explica la suba del corte de agua de D2 que padre e hijo compartan instalaciones de superficie?
+
+Se corre despues de pipeline.causal (lee mart_causal_veredicto):  uv run python -m pipeline.confusor_instalaciones
+
+REGLA FIJADA ANTES DE CALCULAR (2026-11-30, chequeo de robustez de D2 pedido por el owner en T72 y por el consejo de Fable
+sobre confusores: un padre y un hijo del mismo operador pueden compartir bateria, separador, linea de conduccion o planta
+de tratamiento de agua; si el agua del hijo, su flowback o un cambio de la instalacion se asigna al padre en la medicion
+compartida, el corte de agua del padre sube sin que el hijo lo toque bajo tierra). Este commit trae solo la regla, las
+constantes y el veredicto; no se conto ningun par por operador ni se estimo ningun efecto. Si algo resulta ambiguo al
+construirlo, se corrige en un commit nuevo que lo diga (un parrafo "ACLARACION"), nunca despues de ver una cifra.
+
+1. Lo que se conocia al fijarla. D2: ATT_W +13,8 puntos con 447 tratados (mart_causal_veredicto). Que D2 "sin cada operador
+   grande" sigue sobre cero (causal_profundo). Nada de cuantos padres tienen hijos de otro operador.
+
+2. Hipotesis. Dos operadores distintos no comparten instalaciones de superficie. Si la suba de D2 viene de la medicion o
+   el manejo compartido en superficie, los padres cuyo hijo es de otro operador no tienen que mostrarla.
+
+3. Operador. El de int_pozo_ubicacion (D["operador"] de pipeline.causal.cargar), comparado en mayusculas y sin espacios al
+   borde. "Sin dato" o vacio es desconocido.
+
+4. Clase de cada tratado de una celda de D2 con mes de golpe g. Sus hijos son todos los pozos de SQL_GOLPES (pipeline.causal)
+   con golpe en g a menos de KM_TRATADO (1 km) del padre: los mismos que lo hacen tratado. Clase:
+   * OTRO si el operador del padre se conoce y el de todos sus hijos se conoce y es distinto del suyo;
+   * MISMO si el operador del padre se conoce y todos sus hijos son de ese operador;
+   * MEZCLA si tiene hijos de los dos tipos; DESCONOCIDO si el padre o algun hijo no tiene operador.
+   Los controles no tienen hijo en la ventana: se quedan todos los de la celda, como en los subgrupos de causal_profundo
+   (celdas_por_mascara).
+
+5. Cortes (todos con las celdas de D2 de causal_exposicion.preparar, los sorteos W de D3 y dW con k = 0, como D2):
+   (a) ATT_W OTRO: D2 con solo los tratados OTRO. Es la cifra del veredicto.
+   (b) ATT_W MISMO: D2 con solo los tratados MISMO (el complemento). Sin veredicto.
+   Las celdas que quedan sin tratados o con menos de MIN_CONTROLES_CELDA controles salen, como en D2.
+
+6. Veredicto (`veredicto_x2(n_otro, bajo, alto, att_d2, d2_bajo)`, en este orden):
+   * V_SIN_MUESTRA si n_otro (tratados de (a) con dW en celdas con controles) < MIN_OTRO = 50 (el minimo de un subgrupo
+     por operador, MIN_TRATADOS_OPERADOR);
+   * V_NO_EXPLICA = "no lo explica" si el IC bajo de (a) > UMBRAL_AGUA_PP (2 puntos: excluye cero) y su IC alto >= el IC
+     bajo de D2 (los intervalos se tocan);
+   * V_EXPLICA = "lo explica" si el IC alto de (a) < FRACCION_CURA (0,5) x att_d2;
+   * V_EN_PARTE = "lo explica en parte" si el IC bajo de (a) > UMBRAL_AGUA_PP pero su IC alto queda bajo el IC bajo de D2;
+   * V_NO_FIRME en otro caso.
+   att_d2 y su IC se leen de mart_causal_veredicto en la corrida, nunca escritos a mano.
+
+7. Lo que se publica en cualquier caso. La pagina wiki/hallazgos/confusor_instalaciones.md, generada por el modulo, con el
+   veredicto, (a), (b), el ATT_W de D2 con que se compara y las cuentas de tratados por clase. Una frase en el paper, en la
+   robustez de D2, cita el veredicto. Marts: `mart_confusor_instalaciones` (parte, corte, n, est, ic) y
+   `mart_confusor_instalaciones_veredicto` (columnas de causal_exposicion.COLS_VEREDICTO).
+
+8. Pruebas multiples. X2 es un chequeo de robustez de D2, no una hipotesis nueva: no entra en
+   pipeline.inferencia.FAMILIA_CONFIRMATORIA y no cambia el k de Holm.
+
+9. Lo que no dice. El operador es el titular declarado hoy, no el de la fecha del golpe; dos operadores pueden compartir una
+   planta de tratamiento por contrato, y eso no se ve. Los pares de otro operador estan casi siempre en el borde entre dos
+   areas: si (a) difiere de D2, puede ser por la ubicacion y no por la instalacion.
+"""
+from __future__ import annotations
+
+from pipeline.causal import MIN_TRATADOS_OPERADOR, UMBRAL_AGUA_PP, V_NO_FIRME, V_SIN_MUESTRA
+from pipeline.causal_profundo import FRACCION_CURA
+
+# ---- regla fijada (no cambiar despues de ver cifras)
+MIN_OTRO = MIN_TRATADOS_OPERADOR
+DISENO_X2 = "X2"
+OTRO, MISMO, MEZCLA, DESCONOCIDO = "otro", "mismo", "mezcla", "desconocido"
+
+V_EXPLICA = "lo explica"
+V_NO_EXPLICA = "no lo explica"
+V_EN_PARTE = "lo explica en parte"
+
+
+def veredicto_x2(n_otro: int, bajo: float, alto: float, att_d2: float, d2_bajo: float) -> str:
+    """Veredicto de X2 en el orden de la regla (punto 6)."""
+    if n_otro < MIN_OTRO:
+        return V_SIN_MUESTRA
+    if bajo > UMBRAL_AGUA_PP and alto >= d2_bajo:
+        return V_NO_EXPLICA
+    if alto < FRACCION_CURA * att_d2:
+        return V_EXPLICA
+    if bajo > UMBRAL_AGUA_PP:
+        return V_EN_PARTE
+    return V_NO_FIRME
+~~~
+
+## `1fa3b55` · 2026-11-30 03:52 UTC
+
+**Asunto:** Balance de agua de D2: regla fijada antes de calcular (estimando, ventana de 3 meses, umbrales de la fraccion recuperada)
+
+**Archivos:** `pipeline/balance_agua.py`
+
+**Primer commit posterior que toca los mismos archivos:** `4f93f29` · 2026-12-11 00:00 UTC · Balance de agua de D2: calculo, prueba, pagina y cifras en claims
+
+Texto agregado en `pipeline/balance_agua.py`:
+
+~~~
+"""Balance de agua de D2: si el agua de mas que produce el padre despues del golpe cabe en el fluido de fractura del hijo.
+
+Se corre despues de pipeline.causal_exposicion:  uv run python -m pipeline.balance_agua
+
+REGLA FIJADA ANTES DE CORRER (2026-11-30). Este archivo, en su primer commit, trae solo este encabezado, las constantes y la
+funcion de veredicto. Antes de fijarla no se calculo ninguna cifra de este diseno: ni volumen de agua de mas de tratados o
+controles, ni agua de fractura de los hijos de D2, ni ninguna fraccion. Si algo resulta ambiguo al calcular, se corrige en un
+commit nuevo que lo diga, nunca despues de ver una cifra.
+
+Que se conocia al fijarla: D2 (pipeline.causal, regla 8f52ff1): el corte de agua del padre sube 13,8 puntos porcentuales
+(IC 9,5 a 19,9, 447 tratados) en el mayor de los meses 0 y 1 despues de que un hijo a menos de 1 km se fractura; el veredicto
+de D3 (pipeline.causal_profundo) sobre el agua por dia; y los terciles de agua de fractura del hijo de D4. No se conocia
+ninguna cifra en metros cubicos del agua de mas ni su relacion con el agua inyectada.
+
+Pregunta (balance de masa). Si el agua de mas del padre es fluido de fractura del hijo que llega por las fracturas, su volumen
+en los primeros meses tiene que caber en lo que el hijo inyecto. Si el padre produce mas agua de la que el hijo inyecto, al
+menos una parte es agua de la formacion (o de otro origen) y "fluido del hijo" no alcanza para explicarla. Esta prueba no
+puede probar que el agua sea del hijo (no hay trazadores ni quimica en el dato publico): solo puede descartarlo por volumen.
+
+Muestra (la de D2, sin cambiar nada):
+  * Las celdas de D2 de pipeline.causal (cohortes, celdas con H = H_CORTO, controles aun no tratados del mismo mes y grupo de
+    edad) y los mismos sorteos W, armados con pipeline.causal_exposicion.preparar. Antes de calcular se comprueba que el D2
+    recalculado coincide con mart_causal_profundo_d6 (corte 'todos'), como hace causal_exposicion.
+  * El hijo de un tratado es hijo_min del padre en el mes g (el golpe mas cercano de ese mes). Su agua de fractura es
+    dim_fractura_pozo.agua_m3 del hijo, con dato si es mayor que cero.
+
+Agua de mas de un pozo (padre o control) en metros cubicos, ventana de K meses (e = 0 .. K - 1, relativos a g):
+  * A(m) = agua_m3 / dias_mes del mes m (pipeline.causal_profundo.cargar_volumenes) y su base, la media de A en los meses
+    -6 a -4 (pipeline.causal_profundo.preparar_bases, base de A).
+  * X_K = suma sobre e de (A(g + e) - base de A) x dias_mes(g + e). Entra solo si los K meses tienen A y dias_mes y la base
+    de A existe. Un pozo sin fila en un mes de la ventana queda afuera de esa ventana (no se imputa cero).
+  * Ventana principal K = K_PRINCIPAL = 3 (meses 0, 1 y 2: el mes del golpe y los dos siguientes, donde D2 mide la suba).
+    Se publican tambien K = 6 y K = 12, sin veredicto.
+
+Estimador:
+  * ATT_X = el ATT de pipeline.causal (`_att`: diferencia de medias tratado menos control por celda, pesada por tratados)
+    sobre X_K, en m3 por padre. Entran los tratados con X_K y con agua de fractura del hijo; los controles con X_K.
+  * F = media del agua de fractura del hijo sobre esos mismos tratados (pesada como ATT_X, por tratado).
+  * Fraccion recuperada f = ATT_X / F (el agua de mas del padre como parte del agua que inyecto el hijo).
+  * IC 95%: percentiles 2,5 y 97,5 de f (y de ATT_X) recalculados con cada sorteo W (bloques de 5 km de pipeline.causal,
+    SEMILLA_CAUSAL, REPS repeticiones). Un sorteo con F nulo se descarta.
+
+Veredicto (`veredicto_balance`), solo con K = K_PRINCIPAL, en este orden:
+  * "sin muestra": menos de MIN_TRATADOS_BALANCE tratados con X_K y agua de fractura del hijo.
+  * "sin dato": menos de COBERTURA_MIN_BALANCE de los tratados de D2 con X_K tienen el agua de fractura de su hijo.
+  * "sin agua de mas": el IC bajo de ATT_X es cero o menor. El corte de agua sube pero el volumen de agua no sube de forma
+    medible: no hay agua que balancear (lo que sube el corte es el petroleo que cae).
+  * "excede el fluido del hijo": el IC bajo de f es mayor que FRACCION_MAXIMA = 1. El padre produce de mas mas agua que la
+    que el hijo inyecto: el fluido del hijo no alcanza a explicarla.
+  * "cabe en el fluido del hijo": el IC alto de f es FRACCION_MAXIMA o menor. El volumen es compatible con fluido del hijo
+    (compatible, no probado: puede ser agua de la formacion en la misma cantidad).
+  * "no firme": cualquier otro caso (el IC de f cruza FRACCION_MAXIMA).
+  Se informa ademas, sin cambiar el veredicto, si el IC alto de f queda debajo de FRACCION_CHICA = 0,05 (el padre recibe menos
+  del 5 % del fluido del hijo en la ventana): un volumen chico frente al inyectado.
+
+Se publica todo lo calculado (nada cambia el veredicto): ATT_X, F y f con sus IC para K = 3, 6 y 12; los conteos de tratados,
+controles y celdas; la cobertura del agua de fractura; la media del agua de mas de tratados y de controles sin restar; y la
+mediana por tratado de (X_K del tratado menos la media de X_K de los controles de su celda) sobre el agua de fractura de su
+hijo, sin IC, como lectura que no depende de los padres de mucha agua.
+
+Mart: mart_balance_agua (una fila por ventana K) y mart_balance_agua_veredicto. Pagina: wiki/hallazgos/balance_agua.md, escrita
+por este modulo.
+"""
+
+from __future__ import annotations
+
+K_PRINCIPAL = 3                       # meses 0, 1 y 2 relativos al golpe
+VENTANAS = (3, 6, 12)                 # la principal y las dos publicadas sin veredicto
+MIN_TRATADOS_BALANCE = 200
+COBERTURA_MIN_BALANCE = 0.7
+FRACCION_MAXIMA = 1.0
+FRACCION_CHICA = 0.05
+
+V_SIN_MUESTRA = "sin muestra"
+V_SIN_DATO = "sin dato"
+V_SIN_AGUA = "sin agua de mas"
+V_EXCEDE = "excede el fluido del hijo"
+V_CABE = "cabe en el fluido del hijo"
+V_NO_FIRME = "no firme"
+
+
+def veredicto_balance(n_tratados: int, cobertura: float, att_bajo: float, f_bajo: float, f_alto: float) -> str:
+    """Veredicto del balance con la ventana principal, en el orden de la regla."""
+    if n_tratados < MIN_TRATADOS_BALANCE:
+        return V_SIN_MUESTRA
+    if not cobertura >= COBERTURA_MIN_BALANCE:
+        return V_SIN_DATO
+    if not att_bajo > 0:
+        return V_SIN_AGUA
+    if f_bajo > FRACCION_MAXIMA:
+        return V_EXCEDE
+    if f_alto <= FRACCION_MAXIMA:
+        return V_CABE
+    return V_NO_FIRME
+~~~
+
+## `c62e359` · 2026-11-30 03:53 UTC
+
+**Asunto:** Potencia sin YPF: regla fijada antes de calcular (MDE al 80%, alfa 0,05, umbral el ATT_W de D2)
+
+**Archivos:** `pipeline/potencia_operadores.py`
+
+**Primer commit posterior que toca los mismos archivos:** `275086f` · 2026-11-30 03:55 UTC · Potencia sin YPF: MDE al 80% del corte de agua de D6 sin YPF, pagina, claims y pruebas
+
+Texto agregado en `pipeline/potencia_operadores.py`:
+
+~~~
+"""Potencia del corte de agua sin YPF: el efecto minimo detectable (MDE) de D6 "sin_operador YPF" (refinamiento 6 de Fable).
+
+REGLA FIJADA ANTES DE CALCULAR (2026-11-30, owner T72, refinamiento 6 de Fable). Este commit trae la regla, las constantes y
+las funciones puras. Antes de fijarla no se calculo el error estandar bootstrap de ningun corte de D6 ni ningun MDE. Si algo
+resulta ambiguo al calcular, se corrige en un commit nuevo que lo diga, nunca despues de ver una cifra.
+Regla informada en esto: se conocen D2 (ATT_W de la muestra completa, 13,8 puntos) y el corte de D6 sin YPF (7,1 puntos,
+IC 95% percentil -0,6 a 18,1, 129 tratados). El ancho de ese IC ya da una idea del error estandar; por eso el umbral se
+fija en una cifra que no se elige aca (el ATT_W de D2, que ya estaba publicado) y no en un numero redondo a eleccion.
+
+Pregunta. "Sin YPF el corte de agua incluye el cero": ¿es un nulo (el efecto sin YPF es chico) o falta de potencia (con
+129 tratados no se podria ver ni un efecto del tamano de D2)?
+
+Muestra y estimador: los de D6 sin cambios. D, cel_pri y W como en pipeline.replicacion_operadores_agua._entradas (el orden
+de construccion y la semilla de causal.main, los mismos sorteos de D2); las celdas sin YPF son
+causal_profundo._celdas_sin_operador(D, cel_pri, "YPF"); el estimador es causal_profundo._estimador_agua(D, W) (dW de D2 en
+el mes 0). Control: la estimacion puntual y el IC tienen que coincidir con la fila sin_operador / YPF de
+mart_causal_profundo_d6 a 1e-6; si no, el modulo falla.
+
+Metodo (analitico, desde el bootstrap): SE = desvio estandar (ddof = 1) de los REPS valores bootstrap del estimador sin YPF.
+MDE_80 = (z_{1 - ALFA/2} + z_{POTENCIA}) * SE, con ALFA = 0,05 y POTENCIA = 0,80 (factor 2,8016). Es el efecto verdadero
+que una prueba de dos colas al 5% detecta 80 veces de cada 100 bajo normalidad aproximada del estimador. Se publica tambien
+la potencia para un efecto del tamano de D2: Phi(D2 / SE - z_{1 - ALFA/2}) (se ignora la cola opuesta, que es despreciable).
+
+Que cuenta como falta de potencia (veredicto):
+- "falta de potencia": MDE_80 > ATT_W de D2 (muestra completa). Sin YPF no se veria con confianza ni un efecto del tamano
+  del que muestra la cuenca entera, asi que el IC que incluye el cero no dice que el efecto sin YPF sea chico.
+- "nulo informativo": MDE_80 <= ATT_W de D2 y el IC 95% de D6 sin YPF incluye el cero. Un efecto del tamano de D2 se habria
+  detectado con 80% de potencia o mas; el IC con cero dice que sin YPF el efecto es menor que el de la cuenca.
+- "se detecta": el IC 95% de D6 sin YPF excluye el cero (la pregunta ya no aplica).
+Si SE no es finito o positivo: "sin medida".
+
+Que no prueba: el MDE supone un estimador aproximadamente normal; el bootstrap por bloques puede ser asimetrico, y el IC
+percentil publicado no es simetrico. Es una lectura de potencia ex post sobre un solo corte, no una prueba nueva.
+"""
+
+from __future__ import annotations
+
+import math
+from pathlib import Path
+
+import duckdb
+import numpy as np
+
+from pipeline.costo import _escribir
+from pipeline.ingest import DATA
+
+ALFA = 0.05
+POTENCIA = 0.80
+OPERADOR = "YPF"
+TOLERANCIA_CONTROL = 1e-6
+COMMIT_REGLA = "pendiente"  # se completa en el commit del calculo con el SHA de este commit
+PAGINA = Path("wiki/hallazgos/potencia_operadores.md")
+COLS = ["operador", "n_tratados", "n_controles", "est", "ic_bajo", "ic_alto", "se_boot", "mde_80", "att_d2",
+        "potencia_d2", "veredicto"]
+
+
+def _z(p: float) -> float:
+    """Cuantil de la normal estandar (biseccion sobre erf, sin scipy)."""
+    lo, hi = -10.0, 10.0
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        if 0.5 * (1 + math.erf(mid / math.sqrt(2))) < p:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
+def _phi(x: float) -> float:
+    return 0.5 * (1 + math.erf(x / math.sqrt(2)))
+
+
+def factor_mde(alfa: float = ALFA, potencia: float = POTENCIA) -> float:
+    return _z(1 - alfa / 2) + _z(potencia)
+
+
+def mde(se: float, alfa: float = ALFA, potencia: float = POTENCIA) -> float:
+    return factor_mde(alfa, potencia) * se
+
+
+def potencia_para(efecto: float, se: float, alfa: float = ALFA) -> float:
+    return _phi(abs(efecto) / se - _z(1 - alfa / 2))
+
+
+def veredicto(se: float, mde_80: float, att_d2: float, ic_bajo: float, ic_alto: float) -> str:
+    if not (math.isfinite(se) and se > 0):
+        return "sin medida"
+    if ic_bajo > 0 or ic_alto < 0:
+        return "se detecta"
+    return "falta de potencia" if mde_80 > att_d2 else "nulo informativo"
+
+
+def calcular(con) -> tuple:
+    """La fila de COLS para el corte sin OPERADOR, con el control contra mart_causal_profundo_d6."""
+    from pipeline import causal_profundo
+    from pipeline.replicacion_operadores_agua import _entradas
+    D, cel_pri, _ff, _fd, W = _entradas(con)
+    r = causal_profundo._estimador_agua(D, W)(causal_profundo._celdas_sin_operador(D, cel_pri, OPERADOR))
+    fila = con.execute("select valor, ic_bajo, ic_alto from mart_causal_profundo_d6 "
+                       "where corte = 'sin_operador' and grupo = ?", [OPERADOR]).fetchone()
+    dif = max(abs(float(r["est"]) - fila[0]), abs(float(r["ic_bajo"]) - fila[1]), abs(float(r["ic_alto"]) - fila[2]))
+    print(f"control D6 sin {OPERADOR}: diferencia maxima {dif:.3e}")
+    if dif > TOLERANCIA_CONTROL:
+        raise RuntimeError(f"el control contra mart_causal_profundo_d6 no coincide: {dif:.3e}")
+    att_d2 = float(con.execute("select valor from mart_causal_profundo_d6 where corte = 'todos' and grupo = 'todos'").fetchone()[0])
+    se = float(np.std(r["vals"], ddof=1))
+    m = mde(se)
+    return (OPERADOR, int(r["n_tratados"]), int(r["n_controles"]), float(r["est"]), float(r["ic_bajo"]),
+            float(r["ic_alto"]), se, m, att_d2, potencia_para(att_d2, se),
+            veredicto(se, m, att_d2, float(r["ic_bajo"]), float(r["ic_alto"])))
+
+
+def _d(x: float, n: int = 1) -> str:
+    return f"{x:.{n}f}".replace(".", ",")
+
+
+def pagina(f: tuple) -> str:
+    op, n_t, n_c, est, bajo, alto, se, m, d2, pot, v = f
+    lectura = {"falta de potencia": "falta de potencia: sin YPF no se vería con confianza ni un efecto del tamaño del de la cuenca",
+               "nulo informativo": "nulo informativo: un efecto del tamaño del de la cuenca se habría visto",
+               "se detecta": "se detecta: el IC ya excluye el cero",
+               "sin medida": "sin medida"}[v]
+    L = ["# Potencia del corte de agua sin YPF", "",
+         "En D6 ([causal_profundo.md](causal_profundo.md)) el corte de agua de D2 sin los pozos de YPF incluye el cero. "
+         "Esta página pregunta si eso es un nulo o falta de potencia: el efecto mínimo detectable (MDE) del mismo "
+         "estimador, con la misma muestra y los mismos sorteos.", "",
+         "## Cómo se lee", "",
+         f"La regla se fijó en el commit `{COMMIT_REGLA}` (2026-11-30), antes de calcular el error estándar; el texto está en "
+         "`pipeline/potencia_operadores.py`. El MDE al 80% de potencia con alfa 0,05 de dos colas es "
+         f"{_d(factor_mde(), 2)} veces el desvío estándar de los sorteos bootstrap. Hay falta de potencia si el MDE supera "
+         "el corte de agua de D2 en la muestra completa; si no lo supera y el IC incluye el cero, es un nulo informativo.", "",
+         "## Resultado", "",
+         f"**Sin {op}: {_d(est)} puntos (IC 95% {_d(bajo)} a {_d(alto)}, {n_t} tratados), MDE al 80% {_d(m)} puntos, "
+         f"contra {_d(d2)} de D2. Veredicto: {lectura}.**", "",
+         "| Corte | Tratados | Controles | Estimación (puntos) | IC 95% | Desvío bootstrap | MDE 80% | D2 | Potencia para D2 |",
+         "| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: |",
+         f"| sin {op} | {n_t} | {n_c} | {_d(est)} | {_d(bajo)} a {_d(alto)} | {_d(se)} | {_d(m)} | {_d(d2)} | {_d(100 * pot, 0)}% |",
+         "", "## Qué no prueba", "",
+         "- El MDE supone un estimador cerca de normal; el bootstrap por bloques puede ser asimétrico, como su IC percentil.",
+         "- Es una lectura de potencia sobre un solo corte, después de conocer su IC, no una prueba nueva.", ""]
+    return "\n".join(L)
+
+
+def main(path=DATA / "warehouse.duckdb") -> None:
+    con = duckdb.connect(str(path))
+    f = calcular(con)
+    _escribir(con, "mart_potencia_operadores", COLS, [f])
+    PAGINA.parent.mkdir(parents=True, exist_ok=True)
+    PAGINA.write_text(pagina(f), encoding="utf-8")
+    print(f"[potencia_operadores] sin {f[0]}: est={f[3]:+.2f} IC {f[4]:+.2f} a {f[5]:+.2f} se={f[6]:.2f} "
+          f"mde80={f[7]:.2f} d2={f[8]:.2f} potencia_d2={f[9]:.2f} -> {f[10]}")
+
+
+if __name__ == "__main__":
+    main()
+~~~
+
+## `94daa66` · 2026-12-11 00:01 UTC
+
+**Asunto:** Gradiente del agua de D2: regla fijada antes de calcular (bandas 0-1, 1-2, 2-5, 5-10, 10-20 km, prueba de que se apaga y de cero limpio)
+
+**Archivos:** `pipeline/causal_gradiente.py`, `tests/test_causal_gradiente.py`
+
+**Primer commit posterior que toca los mismos archivos:** `53edc37` · 2026-12-11 04:39 UTC · Gradiente del agua de D2: la suba se apaga con la distancia y el control de 2 km se comporta como cero (bandas, variantes del control, página y párrafo del paper)
+
+Texto agregado en `pipeline/causal_gradiente.py`:
+
+~~~
+"""Gradiente de distancia del corte de agua de D2: la suba se apaga con la distancia y el control es un cero limpio?
+
+Se corre despues de pipeline.causal:  uv run python -m pipeline.causal_gradiente
+
+REGLA FIJADA ANTES DE CALCULAR (2026-11-30). Este archivo es el commit de la regla: bandas, estimando, controles, prueba de
+"se apaga" y prueba de "cero limpio", con sus umbrales. Antes de fijarla se contaron tratados, controles, celdas y bloques por banda
+(permitido: no lee ningun corte de agua); no se calculo ningun dW, ninguna media del agua ni ningun ATT con estas bandas. Si algo
+resulta ambiguo al calcular, se corrige en un commit nuevo que lo diga, nunca despues de ver una cifra.
+Regla informada en esto: al fijarla se conocian D2 (13,8 pp en el mayor de los meses 0 y 1, IC 9,5 a 19,9, 447 padres), la
+descomposicion por distancia del indice de petroleo (pipeline.descomposicion) y el anillo de control de la brecha del mes 1
+(pipeline.anillo, wiki/hallazgos/anillo.md): el anillo ya mira controles a 5 a 10 km, pero para el indice de petroleo del estudio
+de eventos y con la mediana; aca se mira el corte de agua de D2, con su estimador escalonado, y la distancia del tratado, no solo
+la del control. La limitacion que se prueba es la de la seccion 6 del paper, "Control que no es un cero limpio".
+
+Por que (en el espiritu de Butts 2021, "Difference-in-differences estimation with spatial spillovers"): si la fractura de un hijo
+mete agua en un padre a menos de 1 km, deberia meter menos a 1 a 2 km y casi nada a 5 a 10 km. Si no baja, D2 mide una zona y no
+una comunicacion. Y si los padres a 2 a 5 km tambien reciben agua, los controles de D2 (limpios solo a 2 km) no son un cero y D2
+queda corto.
+
+Todo es D2 (pipeline.causal) salvo lo que se nombra: mismo universo, mismo W (agua / (agua + petroleo)), misma base de W
+(media en g - 6 a g - 4 con al menos MIN_MESES_W_BASE meses), mismo dW = max(W(g), W(g + 1)) - base, mismas condiciones de
+tratado (edad de EDAD_MIN meses o mas en g, base de petroleo valida), mismas celdas (g, grupo de edad, H = H_CORTO), mismo
+minimo de MIN_CONTROLES_CELDA controles con dato por celda, mismo ATT_W (promedio de celdas pesado por tratados con dato, en pp)
+y mismo bootstrap de bloques de TAM_BLOQUE_KM km (REPS repeticiones). Las distancias son de superficie, con la formula de
+SQL_GOLPES de pipeline.causal, ahora hasta KM_MAX km (golpe: hijo distinto fracturado en el mes, despues del primer mes de
+petroleo del pozo). km(i, m) es la distancia del golpe mas cercano al pozo i en el mes m.
+
+Banda [a, c) km (BANDAS), como el placebo de distancia falsa de D2 pero por bandas (Butts 2021: exposicion por anillos contra un
+control comun):
+  * Cohorte g_b: el primer mes cuyo golpe mas cercano cae en [a, c) (para [0, 1) es el primer golpe a menos de 1 km de D2; un pozo
+    que no cumple las condiciones en esa fecha sale, no se corre a una fecha posterior).
+  * Tratado de la banda: condiciones de D2 en g_b, ningun golpe a menos de KM_LIMPIO km en [g_b - VENTANA_PREVIA, g_b - 1] (la
+    ventana limpia de D2) y, si a > 0, ningun golpe a menos de a km en [g_b, g_b + H_CORTO] (que un golpe mas cercano no
+    contamine la banda). La banda [0, 1) es exactamente la cohorte de D2.
+  * Control de la celda (g, grupo): el de D2, sin cambios (aun no tratado a 1 km, sin golpe a menos de KM_LIMPIO km en
+    [g - VENTANA_PREVIA, g + H_CORTO]). Todas las bandas se miden contra el mismo control.
+  * Estimando: ATT_W(b), en pp.
+  * Conteos vistos antes de fijar esta forma (tratados en celdas con control, sin leer el agua): 468, 491, 297, 177 y 61 en las
+    cinco bandas. Una primera forma (primer golpe a menos de c km, ventanas y controles limpios a c km) dejaba 4 tratados en
+    [5, 10) y 0 en [10, 20), y se descarto por eso antes de calcular nada.
+
+Variantes del control de D2 (la prueba directa del cero limpio): los tratados de D2 (banda [0, 1)) contra controles con la
+condicion de D2 pero limpios a LIMPIOS_CONTROL km (2, que es D2, 5, 10 y 20) en [g - VENTANA_PREVIA, g + H_CORTO]. Estimando:
+ATT_W(C_x) y la diferencia ATT_W(C_x) - ATT_W(C_2), con IC por los mismos sorteos.
+
+Muestra: una banda con menos de MIN_TRATADOS_BANDA tratados, o una variante con menos de MIN_TRATADOS_VARIANTE, con dW con dW en celdas con control queda "sin muestra" y no
+entra en las pruebas (se publica su conteo). Conteos de las variantes vistos al fijar: C_2 468, C_5 90, C_10 19, C_20 9; el minimo de las
+variantes (50) se fijo despues de ver esos conteos y antes de leer el agua: con 100 la prueba 2 quedaba sin variantes. Se publican todas las cifras, favorables o no.
+
+Prueba 1, "se apaga" (banda lejana BANDA_LEJANA = [5, 10)):
+  * dif = ATT_W([0, 1)) - ATT_W([5, 10)), con IC por los mismos sorteos.
+  * "se apaga con la distancia": IC bajo de dif mayor que 0 y el IC de ATT_W([5, 10)) incluye cero.
+  * "baja pero no llega a cero": IC bajo de dif mayor que 0 y el IC de ATT_W([5, 10)) excluye cero.
+  * "no se apaga": el IC de dif incluye cero o es negativo.
+  * "sin muestra": la banda lejana no tiene muestra.
+  Informado, no decide: si las estimaciones puntuales de las bandas con muestra bajan en orden (monotonas), y la banda [10, 20).
+
+Prueba 2, "cero limpio":
+  * Variantes con muestra entre C_5, C_10 y C_20. Cada una se mueve si el IC de ATT_W(C_x) - ATT_W(C_2) excluye cero y su valor
+    absoluto es UMBRAL_MOVIMIENTO_PP o mas (el UMBRAL_ROTURA_AGUA de D2).
+  * "el control de D2 es un cero limpio": ninguna variante con muestra se mueve, y el IC de ATT_W([2, 5)) incluye cero.
+  * "el control de D2 no es un cero limpio": alguna variante se mueve, o el IC de ATT_W([2, 5)) excluye cero con signo positivo.
+    El texto nombra cuales y en cuanto, y la banda [2, 5) dice cuanto agua recibe un padre a esa distancia.
+  * "no se puede decir": ninguna de C_5, C_10, C_20 tiene muestra y la banda [2, 5) tampoco.
+  * Cualquier otro caso (ninguna se mueve y [2, 5) excluye cero con signo negativo) es "no firme".
+
+Control de consistencia: ATT_W([0, 1)) y ATT_W(C_2) deben dar el ATT_W de D2 (mart_causal_veredicto) con diferencia de hasta
+TOLERANCIA_D2_PP; si no, se imprime y la pagina lo dice como "no reproduce D2", y el resto se publica igual. El IC puede diferir
+del de D2 porque los sorteos de bloques son otros (otra semilla, otro conjunto de pozos).
+
+Lo que no prueba:
+  * Las bandas lejanas comparan zonas distintas (geologia, operador, epoca); una suba distinta puede ser un gradiente entre zonas.
+  * Un padre a 5 a 10 km de su primer golpe a menos de 10 km suele estar en la periferia del campo: la muestra no es la de D2.
+  * Mide la proporcion de agua, no su volumen, como D2.
+  * Los IC son por bloques de 5 km, sin ajuste por comparaciones multiples (cinco bandas, cuatro variantes, dos pruebas); queda
+    fuera de la familia de Holm de los disenos causales.
+"""
+from __future__ import annotations
+
+from pipeline.causal import KM_LIMPIO, SEMILLA_CAUSAL, UMBRAL_ROTURA_AGUA
+
+# ---- regla fijada (no cambiar despues de ver cifras) ----
+KM_MAX = 20.0
+BANDAS = ((0.0, 1.0), (1.0, 2.0), (2.0, 5.0), (5.0, 10.0), (10.0, 20.0))
+BANDA_REFERENCIA = (0.0, 1.0)
+BANDA_CERCANA_CONTROL = (2.0, 5.0)
+BANDA_LEJANA = (5.0, 10.0)
+LIMPIOS_CONTROL = (2.0, 5.0, 10.0, 20.0)   # el primero es el de D2
+MIN_TRATADOS_BANDA = 100
+MIN_TRATADOS_VARIANTE = 50
+UMBRAL_MOVIMIENTO_PP = UMBRAL_ROTURA_AGUA  # 2 pp
+TOLERANCIA_D2_PP = 0.05
+SEMILLA_GRADIENTE = SEMILLA_CAUSAL + 900
+
+V_SE_APAGA = "se apaga con la distancia"
+V_BAJA_NO_CERO = "baja pero no llega a cero"
+V_NO_SE_APAGA = "no se apaga"
+V_SIN_MUESTRA = "sin muestra"
+V_CERO_LIMPIO = "el control de D2 es un cero limpio"
+V_NO_CERO_LIMPIO = "el control de D2 no es un cero limpio"
+V_NO_SE_PUEDE = "no se puede decir"
+V_NO_FIRME = "no firme"
+
+
+def nombre_banda(b) -> str:
+    return f"{b[0]:g} a {b[1]:g} km"
+
+
+def _excluye_cero(bajo: float, alto: float) -> bool:
+    # un IC no computable (nan) cuenta como que no excluye cero
+    return bool(bajo == bajo and alto == alto and (bajo > 0 or alto < 0))
+
+
+def veredicto_apaga(con_muestra_lejana: bool, dif_bajo: float, lejana_bajo: float, lejana_alto: float) -> str:
+    """Prueba 1. Funcion pura."""
+    if not con_muestra_lejana:
+        return V_SIN_MUESTRA
+    if not (dif_bajo == dif_bajo and dif_bajo > 0):
+        return V_NO_SE_APAGA
+    return V_BAJA_NO_CERO if _excluye_cero(lejana_bajo, lejana_alto) else V_SE_APAGA
+
+
+def se_mueve(dif: float, bajo: float, alto: float) -> bool:
+    return _excluye_cero(bajo, alto) and abs(dif) >= UMBRAL_MOVIMIENTO_PP
+
+
+def veredicto_cero(variantes: list[tuple[float, bool, float, float, float]],
+                   banda25: tuple[bool, float, float, float]) -> tuple[str, list[float]]:
+    """Prueba 2. `variantes`: (km limpio, con muestra, dif, bajo, alto) de C_5, C_10, C_20; `banda25`: (con muestra, att,
+    bajo, alto) de [2, 5). Devuelve el veredicto y los km de las variantes que se mueven. Funcion pura."""
+    con = [v for v in variantes if v[1]]
+    movidas = [v[0] for v in con if se_mueve(v[2], v[3], v[4])]
+    m25, _, b25, a25 = banda25
+    if not con and not m25:
+        return V_NO_SE_PUEDE, []
+    positiva25 = m25 and _excluye_cero(b25, a25) and b25 > 0
+    if movidas or positiva25:
+        return V_NO_CERO_LIMPIO, movidas
+    if m25 and _excluye_cero(b25, a25):
+        return V_NO_FIRME, []
+    return V_CERO_LIMPIO, []
+
+
+# ================================================================== calculo
+# Lo que sigue aplica el docstring. No cambia ninguna constante ni ninguna funcion de veredicto.
+
+import duckdb  # noqa: E402
+import numpy as np  # noqa: E402
+
+from pipeline import causal  # noqa: E402
+from pipeline.ingest import DATA  # noqa: E402
+
+SQL_GOLPES_LEJOS = f"""
+select w.pozo_id as pozo, (year(h.mes_frac) * 12 + month(h.mes_frac) - 1) as mes,
+       min(111.32 * sqrt(power((w.lon - c.lon) * cos(radians(c.lat)), 2) + power(w.lat - c.lat, 2))) as km
+from int_frac_hijo h
+join int_pozo_ubicacion c on c.pozo_id = h.hijo
+join int_pozo_ubicacion w
+  on abs(c.lat - w.lat) < 0.2 and abs(c.lon - w.lon) < 0.26
+where c.pozo_id <> w.pozo_id
+  and h.mes_frac > w.primer_mes_petroleo
+  and 111.32 * sqrt(power((w.lon - c.lon) * cos(radians(c.lat)), 2) + power(w.lat - c.lat, 2)) < {KM_MAX}
+group by 1, 2
+"""
+
+
+def agregar_km(D: dict, filas) -> dict:
+    """Agrega a D la matriz `km20` (golpe mas cercano por pozo y mes, hasta KM_MAX km) desde filas (pozo, mes, km)."""
+    pos = {int(p): i for i, p in enumerate(D["pozo_id"])}
+    km = np.full((D["n"], D["T"]), np.nan)
+    for pozo, mes, d in filas:
+        i = pos.get(int(pozo))
+        j = int(mes) - D["t0"]
+        if i is None or j < 0 or j >= D["T"]:
+            continue
+        if np.isnan(km[i, j]) or d < km[i, j]:
+            km[i, j] = float(d)
+    D["km20"] = km
+    D["_cs"] = {}
+    return D
+
+
+def _cs(D: dict, x: float) -> np.ndarray:
+    """Suma acumulada por pozo de los meses con golpe a menos de x km (cacheada)."""
+    if x not in D["_cs"]:
+        hit = np.nan_to_num(D["km20"], nan=np.inf) < x
+        D["_cs"][x] = np.concatenate([np.zeros((D["n"], 1), dtype=np.int64),
+                                      np.cumsum(hit, axis=1, dtype=np.int64)], axis=1)
+    return D["_cs"][x]
+
+
+def _golpes(D: dict, x: float, a, b, wells=None) -> np.ndarray:
+    """Cantidad de meses con golpe a menos de x km en [a, b] por pozo."""
+    cs = _cs(D, x)
+    T = D["T"]
+    wells = np.arange(D["n"]) if wells is None else np.asarray(wells, dtype=np.int64)
+    a = np.broadcast_to(np.asarray(a, dtype=np.int64), wells.shape)
+    b = np.broadcast_to(np.asarray(b, dtype=np.int64), wells.shape)
+    lo = np.clip(a - D["t0"], 0, T)
+    hi = np.clip(b - D["t0"] + 1, 0, T)
+    return cs[wells, hi] - cs[wells, lo]
+
+
+def cohorte_banda(D: dict, banda) -> tuple[np.ndarray, np.ndarray]:
+    """Tratados de la banda [a, c) y su mes g_b."""
+    a, c = banda
+    H = causal.H_CORTO
+    k20 = np.nan_to_num(D["km20"], nan=np.inf)
+    g = causal._primera((k20 >= a) & (k20 < c), D["t0"])
+    sel = np.flatnonzero(g >= 0)
+    gs = g[sel]
+    cols = np.clip(gs - D["t0"], 0, D["T"] - 1)
+    media, valida = causal._bases(D)
+    ok = (D["primer"][sel] >= 0) & (gs - D["primer"][sel] >= causal.EDAD_MIN) & valida[sel, cols]
+    ok &= _golpes(D, KM_LIMPIO, gs - causal.VENTANA_PREVIA, gs - 1, sel) == 0
+    if a > 0:
+        ok &= _golpes(D, a, gs, gs + H, sel) == 0
+    return sel[ok], gs[ok]
+
+
+def controles_limpios(D: dict, g: int, limpio_km: float) -> np.ndarray:
+    """Controles de D2 en el mes g, limpios a `limpio_km` km en [g - VENTANA_PREVIA, g + H_CORTO]."""
+    H = causal.H_CORTO
+    media, valida = causal._bases(D)
+    col = g - D["t0"]
+    if col < 0 or col >= D["T"]:
+        return np.zeros(0, dtype=np.int64)
+    edad = g - D["primer"]
+    limpio = _golpes(D, limpio_km, g - causal.VENTANA_PREVIA, g + H) == 0
+    ok = valida[:, col] & (D["primer"] >= 0) & (edad >= causal.EDAD_MIN) & limpio & (D["g1"] > g + H)
+    return np.flatnonzero(ok)
+
+
+def celdas_banda(D: dict, trat: np.ndarray, gs: np.ndarray, limpio_km: float) -> list[dict]:
+    """Celdas (g, grupo de edad) como causal.celdas, con los controles limpios a `limpio_km` km."""
+    if len(trat) == 0:
+        return []
+    gr = causal._grupo_edad(gs - D["primer"][trat])
+    media, _ = causal._bases(D)
+    out = []
+    for g, grupo in dict.fromkeys(zip(gs.tolist(), gr.tolist())):
+        sel = trat[(gs == g) & (gr == grupo)]
+        con = controles_limpios(D, int(g), limpio_km)
+        con = con[causal._grupo_edad(int(g) - D["primer"][con]) == grupo]
+        col = int(g) - D["t0"]
+        out.append({"g": int(g), "grupo": int(grupo), "tratados": sel, "controles": con,
+                    "base_t": media[sel, col], "base_c": media[con, col] if len(con) else np.zeros(0)})
+    return out
+
+
+def disenos(D: dict) -> list[dict]:
+    """Las bandas y las variantes del control, cada una con sus celdas. No lee el agua."""
+    out = []
+    for b in BANDAS:
+        trat, gs = cohorte_banda(D, b)
+        out.append({"tipo": "banda", "nombre": nombre_banda(b), "banda": b,
+                    "celdas": celdas_banda(D, trat, gs, KM_LIMPIO)})
+    trat0, gs0 = cohorte_banda(D, BANDA_REFERENCIA)
+    for x in LIMPIOS_CONTROL:
+        out.append({"tipo": "control", "nombre": f"C_{x:g}", "limpio": x, "celdas": celdas_banda(D, trat0, gs0, x)})
+    return out
+
+
+def conteo(D: dict, celdas_: list[dict]) -> dict:
+    """Tratados, controles, celdas y bloques en celdas con MIN_CONTROLES_CELDA controles (sin leer el agua)."""
+    ok = [ce for ce in celdas_ if len(ce["controles"]) >= causal.MIN_CONTROLES_CELDA and len(ce["tratados"])]
+    t = np.concatenate([ce["tratados"] for ce in ok]) if ok else np.zeros(0, dtype=np.int64)
+    c = np.unique(np.concatenate([ce["controles"] for ce in ok])) if ok else np.zeros(0, dtype=np.int64)
+    return {"n_tratados": int(len(t)), "n_controles_unicos": int(len(c)), "n_celdas": len(ok),
+            "n_bloques": causal._n_bloques(D, np.concatenate([t, c])) if len(t) else 0}
+
+
+def cargar(con) -> dict:
+    D = causal.cargar(con)
+    return agregar_km(D, con.execute(SQL_GOLPES_LEJOS).fetchall())
+
+
+def contar(path=DATA / "warehouse.duckdb") -> None:
+    """Conteos por banda y variante, permitidos antes de la regla (no leen el agua)."""
+    con = duckdb.connect(str(path), read_only=True)
+    D = cargar(con)
+    con.close()
+    for d in disenos(D):
+        print(f"[gradiente] {d['nombre']}: {conteo(D, d['celdas'])}")
+
+
+if __name__ == "__main__":
+    import sys
+    if "--contar" in sys.argv:
+        contar()
+~~~
+
+Texto agregado en `tests/test_causal_gradiente.py`:
+
+~~~
+"""Pruebas sinteticas de pipeline.causal_gradiente (sin warehouse)."""
+from __future__ import annotations
+
+import numpy as np
+
+from pipeline import causal
+from pipeline import causal_gradiente as cg
+
+NAN = float("nan")
+
+
+def test_apaga():
+    assert cg.veredicto_apaga(True, 5.0, -1.0, 2.0) == cg.V_SE_APAGA
+    assert cg.veredicto_apaga(True, 5.0, 0.5, 2.0) == cg.V_BAJA_NO_CERO
+    assert cg.veredicto_apaga(True, -0.5, -1.0, 2.0) == cg.V_NO_SE_APAGA
+    assert cg.veredicto_apaga(True, NAN, -1.0, 2.0) == cg.V_NO_SE_APAGA
+    assert cg.veredicto_apaga(False, 5.0, -1.0, 2.0) == cg.V_SIN_MUESTRA
+
+
+def test_cero_limpio():
+    quietas = [(5.0, True, 0.5, -1.0, 2.0), (10.0, True, 1.0, -0.5, 3.0), (20.0, False, NAN, NAN, NAN)]
+    assert cg.veredicto_cero(quietas, (True, 0.5, -1.0, 2.0)) == (cg.V_CERO_LIMPIO, [])
+    movida = [(5.0, True, 3.0, 1.0, 5.0)] + quietas[1:]
+    assert cg.veredicto_cero(movida, (True, 0.5, -1.0, 2.0)) == (cg.V_NO_CERO_LIMPIO, [5.0])
+    # movimiento chico con IC que excluye cero no cuenta
+    chica = [(5.0, True, 1.0, 0.2, 1.8)] + quietas[1:]
+    assert cg.veredicto_cero(chica, (True, 0.5, -1.0, 2.0)) == (cg.V_CERO_LIMPIO, [])
+    assert cg.veredicto_cero(quietas, (True, 3.0, 1.0, 5.0))[0] == cg.V_NO_CERO_LIMPIO
+    assert cg.veredicto_cero(quietas, (True, -3.0, -5.0, -1.0))[0] == cg.V_NO_FIRME
+    nada = [(x, False, NAN, NAN, NAN) for x in (5.0, 10.0, 20.0)]
+    assert cg.veredicto_cero(nada, (False, NAN, NAN, NAN))[0] == cg.V_NO_SE_PUEDE
+
+
+def _datos(km20: np.ndarray) -> dict:
+    n, T = km20.shape
+    tasa = np.full((n, T), 10.0)
+    w = np.full((n, T), 0.3)
+    D = causal._armar(np.arange(n), ["X"] * n, np.zeros(n), np.linspace(0, 1, n), np.zeros(n, dtype=np.int64),
+                      np.arange(n), 0, T - 1, tasa, w, np.ones((n, T)), tasa, np.ones((n, T), dtype=bool),
+                      np.where(km20 < 5, km20, np.nan), np.full((n, T), np.nan), np.full((n, T), -1), {})
+    filas = [(i, j, km20[i, j]) for i in range(n) for j in range(T) if not np.isnan(km20[i, j])]
+    return cg.agregar_km(D, filas)
+
+
+def test_cohorte_banda():
+    T = 60
+    km = np.full((4, T), np.nan)
+    km[0, 30] = 0.5          # banda 0 a 1
+    km[1, 30] = 3.0          # banda 2 a 5
+    km[2, 30] = 3.0          # banda 2 a 5, pero con un golpe a 1 km dentro del horizonte: sale
+    km[2, 33] = 1.0
+    km[3, 25] = 8.0          # golpe a 8 km antes: no saca de la banda 2 a 5; en 5 a 10 sale por el golpe a 3 km despues
+    km[3, 30] = 3.0
+    D = _datos(km)
+    t, g = cg.cohorte_banda(D, (0.0, 1.0))
+    assert t.tolist() == [0] and g.tolist() == [30]
+    t, g = cg.cohorte_banda(D, (2.0, 5.0))
+    assert sorted(t.tolist()) == [1, 3]
+    t, g = cg.cohorte_banda(D, (5.0, 10.0))
+    assert t.tolist() == []
+
+
+def test_controles_limpios():
+    T = 60
+    km = np.full((3, T), np.nan)
+    km[0, 50] = 0.5          # aun no tratado, limpio
+    km[1, 50] = 0.5
+    km[1, 32] = 4.0          # golpe a 4 km en la ventana: control limpio a 2 km si, a 5 km no
+    km[2, 31] = 1.5          # golpe a 1,5 km: no es control ni a 2 km
+    km[2, 50] = 0.5
+    D = _datos(km)
+    assert cg.controles_limpios(D, 30, 2.0).tolist() == [0, 1]
+    assert cg.controles_limpios(D, 30, 5.0).tolist() == [0]
+~~~
+
 ## Cómo agregar una entrada
 
 Cada entrada nueva se arma con `uv run python scripts/reglas_nueva_entrada.py SHA` (imprime la entrada; no escribe nada). Con `--escribir` la inserta en el orden de las fechas y reescribe la cuenta del encabezado; `--recontar` solo recuenta. Para una regla larga que no debe cortarse en 60 líneas va `--completa`, y para un commit con varias reglas en `pipeline/` va `--todos-los-archivos` (hasta cinco archivos). Las notas agregadas a mano no se tocan. El encabezado se recuenta solo con archivos publicados, y las pruebas de `tests/test_reglas_nueva_entrada.py` comparan cinco entradas existentes con lo que el programa genera.
+
+<!-- reglas_ci_fechas: inicio (generado por scripts/reglas_ci_fechas.py; no editar a mano) -->
+## Registro externo de cada regla
+
+Las fechas de las entradas de arriba salen de git, y git las deja fijar a quien escribe el commit. Esta tabla da, para cada regla, la primera hora en que GitHub registró su commit y el del primer resultado (el primer commit posterior que toca los mismos archivos): la creación de una corrida de CI sobre ese commit exacto, o, si no hay, la fusión de un PR que lo contiene, que solo dice «a más tardar». La apertura de un PR no cuenta, porque se le pueden empujar commits después. Como el resultado desciende de la regla, una corrida sobre el resultado también prueba que la regla ya estaba en GitHub. Esas horas las pone GitHub y no se pueden escribir desde el repositorio. Los registros son del repositorio de trabajo, que es privado: no se ven desde la copia pública, y a quien lo pida se le da acceso de lectura para comprobarlos contra la API de GitHub. Las respuestas de la API están en `data/reglas_ci_fechas.json` y la tabla la arma `scripts/reglas_ci_fechas.py`.
+
+De 40 reglas, 40 tienen registro externo y 0 no. En 4 el registro de la regla es anterior al del primer resultado; en las demás los dos llegaron a GitHub en el mismo push o en el mismo PR, y el registro externo no separa la regla del resultado: para esas vale solo el orden de git. Desde D159, cada regla nueva se publica sola en la copia pública antes de calcular (`scripts/publicar_regla.sh`).
+
+| Regla (fecha de git) | Registro externo de la regla | Primer resultado y su registro externo |
+|---|---|---|
+| `39c7dfe` (2026-11-15 21:19 UTC) | 2026-11-15 21:33 UTC · corrida de CI (pull_request) sobre su descendiente `3c81d21` | `3c81d21` · 2026-11-15 21:33 UTC · corrida de CI (pull_request) |
+| `d4a7355` (2026-11-19 09:10 UTC) | 2026-11-19 12:33 UTC · corrida de CI (pull_request) sobre su descendiente `d6a6ae8` | `d6a6ae8` · 2026-11-19 12:33 UTC · corrida de CI (pull_request) |
+| `bddf1e0` (2026-11-20 18:20 UTC) | 2026-11-20 19:59 UTC · fusión del PR #88 | `8452211` · 2026-11-20 19:59 UTC · fusión del PR #88 |
+| `76d9831` (2026-11-20 18:21 UTC) | 2026-11-20 20:26 UTC · fusión del PR #89 | `b582559` · 2026-11-20 20:26 UTC · fusión del PR #89 |
+| `c71f3a5` (2026-11-20 19:34 UTC) | 2026-11-20 21:40 UTC · fusión del PR #90 | `a663620` · 2026-11-20 21:40 UTC · fusión del PR #90 |
+| `59b3a26` (2026-11-20 20:33 UTC) | 2026-11-20 20:56 UTC · corrida de CI (pull_request) sobre su descendiente `e0d4007` | `e0d4007` · 2026-11-20 20:56 UTC · corrida de CI (pull_request) |
+| `4b19b90` (2026-11-20 20:33 UTC) | 2026-11-20 22:18 UTC · fusión del PR #92 | `b8f718f` · 2026-11-20 22:18 UTC · fusión del PR #92 |
+| `8f52ff1` (2026-11-22 01:58 UTC) | 2026-11-22 03:56 UTC · fusión del PR #98 | `e19a93f` · 2026-11-22 03:56 UTC · fusión del PR #98 |
+| `74e3975` (2026-11-22 03:25 UTC) | 2026-11-22 05:21 UTC · fusión del PR #106 | `b95331d` · 2026-11-22 05:21 UTC · fusión del PR #106 |
+| `df3a7d6` (2026-11-22 03:53 UTC) | 2026-11-22 05:21 UTC · fusión del PR #106 | `313c34f` · 2026-11-22 05:21 UTC · fusión del PR #106 |
+| `cfd9039` (2026-11-22 05:23 UTC) | 2026-11-22 07:33 UTC · fusión del PR #113 | `e5e01c9` · 2026-11-22 07:33 UTC · fusión del PR #113 |
+| `d370e0b` (2026-11-23 16:50 UTC) | 2026-11-24 01:21 UTC · fusión del PR #157 | `6629dc3` · 2026-11-24 01:21 UTC · fusión del PR #157 |
+| `6629dc3` (2026-11-23 17:33 UTC) | 2026-11-23 17:49 UTC · corrida de CI (pull_request) sobre su descendiente `30bae37` | `30bae37` · 2026-11-23 17:49 UTC · corrida de CI (pull_request) |
+| `f29014a` (2026-11-26 06:29 UTC) | 2026-11-26 06:48 UTC · fusión del PR #177 | `b80eaf8` · 2026-11-26 15:28 UTC · fusión del PR #193 |
+| `b80eaf8` (2026-11-26 06:56 UTC) | 2026-11-26 15:28 UTC · fusión del PR #193 | `e5aa13d` · 2026-11-26 15:28 UTC · fusión del PR #193 |
+| `857d434` (2026-11-26 06:56 UTC) | 2026-11-26 09:43 UTC · fusión del PR #178 | `c682a63` · 2026-11-26 15:28 UTC · fusión del PR #193 |
+| `f72c10c` (2026-11-26 07:18 UTC) | 2026-11-26 07:18 UTC · corrida de CI (pull_request) | `761e955` · 2026-11-26 15:28 UTC · fusión del PR #193 |
+| `88a9168` (2026-11-26 08:08 UTC) | 2026-11-26 15:28 UTC · fusión del PR #193 | `fe27468` · 2026-11-26 15:28 UTC · fusión del PR #193 |
+| `eb1c51b` (2026-11-26 08:48 UTC) | 2026-11-26 08:49 UTC · corrida de CI (pull_request) | `f43f08b` · 2026-11-26 15:28 UTC · fusión del PR #193 |
+| `a1f1fee` (2026-11-26 11:11 UTC) | 2026-11-26 15:53 UTC · fusión del PR #197 | `f3357c0` · 2026-11-26 15:53 UTC · fusión del PR #197 |
+| `19415b3` (2026-11-26 11:11 UTC) | 2026-11-26 15:53 UTC · fusión del PR #197 | `a8bf328` · 2026-11-26 15:53 UTC · fusión del PR #197 |
+| `052ee98` (2026-11-26 12:03 UTC) | 2026-11-26 15:53 UTC · fusión del PR #197 | `3b1620a` · 2026-11-26 15:53 UTC · fusión del PR #197 |
+| `82d58c0` (2026-11-26 12:03 UTC) | 2026-11-26 15:53 UTC · fusión del PR #197 | `2d34af6` · 2026-11-26 15:53 UTC · fusión del PR #197 |
+| `5002094` (2026-11-26 12:04 UTC) | 2026-11-26 15:53 UTC · fusión del PR #197 | `f1b1e08` · 2026-11-26 15:53 UTC · fusión del PR #197 |
+| `f1b1e08` (2026-11-26 12:05 UTC) | 2026-11-26 15:53 UTC · fusión del PR #197 | `0a71605` · 2026-11-26 15:53 UTC · fusión del PR #197 |
+| `de19052` (2026-11-27 03:37 UTC) | 2026-11-27 06:35 UTC · fusión del PR #212 | `4fed1c5` · 2026-11-27 06:35 UTC · fusión del PR #212 |
+| `2ffa2ef` (2026-11-27 03:57 UTC) | 2026-11-27 07:10 UTC · fusión del PR #213 | `55a709a` · 2026-11-27 07:10 UTC · fusión del PR #213 |
+| `55a709a` (2026-11-27 04:16 UTC) | 2026-11-27 07:10 UTC · fusión del PR #213 | `2ee52dd` · 2026-11-27 07:10 UTC · fusión del PR #213 |
+| `06f7720` (2026-11-27 08:55 UTC) | 2026-11-27 15:11 UTC · fusión del PR #217 | `a4e2399` · 2026-11-27 15:11 UTC · fusión del PR #217 |
+| `b1479a8` (2026-11-27 09:00 UTC) | 2026-11-27 10:24 UTC · fusión del PR #216 | `ac79956` · 2026-11-27 10:24 UTC · fusión del PR #216 |
+| `21e1a91` (2026-11-27 10:00 UTC) | 2026-11-27 10:20 UTC · corrida de CI (pull_request) sobre su descendiente `5735b46` | `5735b46` · 2026-11-27 10:20 UTC · corrida de CI (pull_request) |
+| `0670d9c` (2026-11-28 16:40 UTC) | 2026-11-28 19:27 UTC · fusión del PR #230 | `99ed77a` · 2026-11-28 19:27 UTC · fusión del PR #230 |
+| `99ed77a` (2026-11-28 16:41 UTC) | 2026-11-28 16:44 UTC · corrida de CI (pull_request) sobre su descendiente `b3e979e` | `b3e979e` · 2026-11-28 16:44 UTC · corrida de CI (pull_request) |
+| `24ecc27` (2026-11-30 00:19 UTC) | 2026-12-11 04:55 UTC · fusión del PR #251 | `7c618f7` · 2026-12-11 04:55 UTC · fusión del PR #251 |
+| `b13c00e` (2026-11-30 02:10 UTC) | 2026-12-10 23:49 UTC · fusión del PR #253 | — |
+| `5cd04f7` (2026-11-30 02:35 UTC) | 2026-12-10 23:49 UTC · fusión del PR #253 | — |
+| `4fe4d1e` (2026-11-30 03:52 UTC) | 2026-12-11 10:07 UTC · fusión del PR #261 | `027e542` · 2026-12-11 10:07 UTC · fusión del PR #261 |
+| `1fa3b55` (2026-11-30 03:52 UTC) | 2026-12-11 10:54 UTC · fusión del PR #262 | `4f93f29` · 2026-12-11 10:54 UTC · fusión del PR #262 |
+| `c62e359` (2026-11-30 03:53 UTC) | 2026-12-11 05:56 UTC · fusión del PR #260 | `275086f` · 2026-12-11 05:56 UTC · fusión del PR #260 |
+| `94daa66` (2026-12-11 00:01 UTC) | 2026-12-11 11:30 UTC · fusión del PR #264 | `53edc37` · 2026-12-11 11:30 UTC · fusión del PR #264 |
+
+<!-- reglas_ci_fechas: fin -->

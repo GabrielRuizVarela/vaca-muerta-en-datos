@@ -20,25 +20,26 @@ def test_la_regla_de_lectura_y_las_semillas_son_las_de_colorado():
 
 
 def test_la_familia_nombra_las_cuencas_y_la_original_no_es_una_replicacion():
-    assert [i for i, _ in familia.FAMILIA] == ["colorado", "wyoming"]
+    assert [i for i, _ in familia.FAMILIA] == ["colorado", "wyoming", "bc"]   # BC entra por su propia auditoria (D161, b13c00e)
     entran = {r["id"] for r in fuentes_mundo.cargar() if r["entra_al_estudio"]}
     assert entran == {"ar", "us_wy"}                      # la familia sale de la auditoria: la original (ar) mas Wyoming
     assert "ar" not in {i for i, _ in familia.FAMILIA}
 
 
 def test_la_lectura_lista_todas_las_cuencas_y_cuenta_k_de_n():
-    r = familia.lectura_familia({"colorado": (True, ""), "wyoming": (None, "menos de 30 hijos tras los filtros")})
-    assert (r["k"], r["n"]) == (1, 2)
-    assert r["frase"] == "Se replica en 1 de 2 cuencas: Colorado (se replica); Wyoming (no se pudo medir: menos de 30 hijos tras los filtros)."
-    assert [c[0] for c in r["cuencas"]] == ["colorado", "wyoming"]
-    assert familia.lectura_familia({"colorado": (False, ""), "wyoming": (False, "")})["k"] == 0
+    r = familia.lectura_familia({"colorado": (True, ""), "wyoming": (None, "menos de 30 hijos tras los filtros"), "bc": (False, "")})
+    assert (r["k"], r["n"]) == (1, 3)
+    assert r["frase"] == ("Se replica en 1 de 3 cuencas: Colorado (se replica); Wyoming (no se pudo medir: menos de 30 hijos tras los "
+                          "filtros); Columbia Británica (no se replica).")
+    assert [c[0] for c in r["cuencas"]] == ["colorado", "wyoming", "bc"]
+    assert familia.lectura_familia({"colorado": (False, ""), "wyoming": (False, ""), "bc": (False, "")})["k"] == 0
 
 
 def test_no_se_arma_sin_el_resultado_de_una_cuenca_ni_con_una_de_mas():
     with pytest.raises(ValueError):
         familia.lectura_familia({"colorado": (True, "")})
     with pytest.raises(ValueError):
-        familia.lectura_familia({"colorado": (True, ""), "wyoming": (True, ""), "otra": (True, "")})
+        familia.lectura_familia({"colorado": (True, ""), "wyoming": (True, ""), "bc": (True, ""), "otra": (True, "")})
 
 
 def test_una_cuenca_que_no_se_pudo_medir_lleva_motivo():
@@ -47,6 +48,6 @@ def test_una_cuenca_que_no_se_pudo_medir_lleva_motivo():
 
 
 def test_la_lectura_no_tiene_estimacion_conjunta():
-    r = familia.lectura_familia({"colorado": (True, ""), "wyoming": (True, "")})
+    r = familia.lectura_familia({"colorado": (True, ""), "wyoming": (True, ""), "bc": (True, "")})
     assert set(r) == {"k", "n", "frase", "cuencas"}
     assert not any(chr(c) in familia.__doc__ + r["frase"] for c in (0x2013, 0x2014))

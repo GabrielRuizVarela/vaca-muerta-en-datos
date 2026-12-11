@@ -24,7 +24,7 @@ from typing import Callable
 
 import duckdb
 
-from pipeline.cuencas import COLORADO, WYOMING
+from pipeline.cuencas import BC, COLORADO, WYOMING
 
 ROOT = Path(__file__).resolve().parent.parent
 WAREHOUSE = ROOT / "data" / "warehouse.duckdb"
@@ -828,6 +828,25 @@ def _celdas_rep(tipos: list[str], objetivo: int, parte: str = "") -> str:
 _REP_DEPENDEN_DE_LA_LECTURA = {
     "rep_res_dia_brecha", "rep_res_dia_bajo", "rep_res_dia_alto", "rep_res_dia_pct", "rep_res_dia_prin", "rep_res_dia_ev_dia",
     "rep_res_dia_ev_prin", "rep_rob_dia_brecha_texto", "rep_rob_dia_pct", "rep_rob_dia_ev_dia", "rep_rob_dia_ev_prin", "rep_cierre_mes6"}
+
+
+def _claims_bc_gas() -> list[Claim]:
+    """El corte de gas de BC (sin veredicto) al final de su pagina, contra mart_replicacion_bc_gas; SKIP sin data/bc/warehouse.duckdb."""
+    W = str(BC.pagina.relative_to(ROOT))
+    P = r"(-?\d+,\d+)"
+    G = "from mart_replicacion_bc_gas where corte = 'gas'"
+    filas = [
+        ("brecha", r"índice de gas: " + P + r" puntos", "100 * brecha_mes1", 0.05, "{:.1f}"),
+        ("pad_bajo", r"de gas: -?\d+,\d+ puntos\. IC 95% por pads hijo: " + P + r" a", "100 * ic_bajo_pad", 0.05, "{:.1f}"),
+        ("pad_alto", r"de gas: -?\d+,\d+ puntos\. IC 95% por pads hijo: -?\d+,\d+ a " + P + r";", "100 * ic_alto_pad", 0.05, "{:.1f}"),
+        ("blq_bajo", r"de gas: -?\d+,\d+ puntos\. IC 95% por pads hijo: -?\d+,\d+ a -?\d+,\d+; por bloques de 5 km: " + P + r" a", "100 * ic_bajo_bloque", 0.05, "{:.1f}"),
+        ("blq_alto", r"de gas: -?\d+,\d+ puntos\. IC 95% por pads hijo: -?\d+,\d+ a -?\d+,\d+; por bloques de 5 km: -?\d+,\d+ a " + P + r"\.", "100 * ic_alto_bloque", 0.05, "{:.1f}"),
+        ("cercanos", r"al mes 1: ([\d.]+) cercanos y [\d.]+ controles\.", "n_cercanos", 0, "{:,.0f}"),
+        ("controles", r"al mes 1: [\d.]+ cercanos y ([\d.]+) controles\.", "n_controles", 0, "{:,.0f}"),
+        ("previa", r"\(mes -1\): " + P + r" puntos \(IC", "100 * brecha_previa_limpia", 0.05, "{:.1f}"),
+        ("previa_n", r"; ([\d.]+) eventos cercanos\)\.", "n_cercanos_previa", 0, "{:,.0f}"),
+    ]
+    return [_c(f"bc_gas_{i}@bc", W, pat, _rep_sql(f"select {col} {G}"), tol, fm, almacen="bc") for i, pat, col, tol, fm in filas]
 
 
 def _claims_replicacion(cuenca=None) -> list[Claim]:
@@ -2420,6 +2439,32 @@ def _claims_apilado_e2() -> list[Claim]:
 W_EXP = "wiki/hallazgos/exposicion.md"
 
 
+def _claims_balance_agua() -> list[Claim]:
+    """Cifras de la pagina del balance de agua de D2 contra mart_balance_agua (ventana principal de 3 meses)."""
+    W, T = "wiki/hallazgos/balance_agua.md", "mart_balance_agua"
+    S = r"(-?[\d.]+(?:,\d+)?)"
+
+    def col(c: str, por: float = 1.0) -> Callable:
+        return lambda con: por * con.execute(f"select {c} from {T} where k_meses = 3").fetchone()[0]
+
+    a = r"- Agua de más por padre \(ATT\): "
+    f = r"- Fracción recuperada en el padre: "
+    return [
+        _c("bal_att@balance_agua", W, a + S + r" m³", col("att_m3"), 0.5, tabla=T),
+        _c("bal_att_bajo@balance_agua", W, a + r"\S+ m³ \(IC 95% " + S + r" a", col("att_bajo"), 0.5, tabla=T),
+        _c("bal_att_alto@balance_agua", W, a + r"\S+ m³ \(IC 95% \S+ a " + S + r"\)", col("att_alto"), 0.5, tabla=T),
+        _c("bal_n@balance_agua", W, a + r"[^\n]*?con " + N + r" padres", col("n_tratados"), 0, tabla=T),
+        _c("bal_fluido@balance_agua", W, r"- Agua de fractura media del hijo de esos padres: " + N + r" m³", col("fluido_m3"),
+           0.5, tabla=T),
+        _c("bal_frac@balance_agua", W, f + S + r" %", col("fraccion", 100), 0.05, "{:.1f}", tabla=T),
+        _c("bal_frac_bajo@balance_agua", W, f + r"\S+ % \(IC 95% " + S + r" a", col("fraccion_bajo", 100), 0.05, "{:.1f}",
+           tabla=T),
+        _c("bal_frac_alto@balance_agua", W, f + r"\S+ % \(IC 95% \S+ a " + S + r" %\)", col("fraccion_alto", 100), 0.05,
+           "{:.1f}", tabla=T),
+        _c("bal_cobertura@balance_agua", W, r"tratados de D2 con volumen: " + DEC + r" %", col("cobertura", 100), 0.05,
+           "{:.1f}", tabla=T)]
+
+
 def _claims_d14() -> list[Claim]:
     """Cifras de la seccion D14 de la pagina de exposicion contra mart_causal_d14 (el veredicto va al lado de la cifra)."""
     T = "mart_causal_d14"
@@ -2541,6 +2586,116 @@ def _claims_r1() -> list[Claim]:
         _c("r1_cuenta_elegibles@golpes_repetidos", W_R1, r"- Elegibles: " + N + r"; en celdas", cuenta("elegibles"), 0, tabla=T),
         _c("r1_cuenta_en_celdas@golpes_repetidos", W_R1, r"en celdas con controles: " + N + r"\.", cuenta("en_celdas_con_controles"), 0, tabla=T),
         _c("r1_cuenta_sin_bloque@golpes_repetidos", W_R1, r"que salen del bootstrap: " + N + r"\.", cuenta("pozos_sin_bloque"), 0, tabla=T)]
+    return out
+
+
+W_X2 = "wiki/hallazgos/confusor_instalaciones.md"
+
+
+def _claims_x2() -> list[Claim]:
+    """Cifras de la pagina de X2 (instalaciones compartidas) y de su frase en el paper contra mart_confusor_instalaciones.
+    Cada cifra se lee con el veredicto impreso al lado: si cambia, da nan (FAIL) y el texto se rehace."""
+    T, TV = "mart_confusor_instalaciones", "mart_confusor_instalaciones_veredicto"
+    V = "sin muestra"
+    PM = r"([+-]\d+,\d+)"
+    N = r"(\d+)"
+    nan = float("nan")
+    ok = lambda con: con.execute(f"select veredicto from {TV} where diseno = 'X2'").fetchone()[0] == V   # noqa: E731
+
+    def fila(parte: str, corte: str, col: str) -> Callable:
+        return lambda con: (con.execute(f"select {col} from {T} where diseno = 'X2' and parte = ? and corte = ?",
+                                        [parte, corte]).fetchone()[0] if ok(con) else nan)
+
+    out = []
+    for id_, cabeza, parte, corte, unidad in (
+            ("otro", r"D2 con hijos de otro operador: ", "att", "otro", r" puntos porcentuales"),
+            ("mismo", r"D2 con hijos del mismo operador: ", "att", "mismo", ""),
+            ("d2", r"D2 completo, con el que se compara: ", "d2", "ATT_W", "")):
+        out += [_c(f"x2_{id_}@confusor_instalaciones", W_X2, cabeza + PM, fila(parte, corte, "est"), 0.05, "{:+.1f}", tabla=T),
+                _c(f"x2_{id_}_bajo@confusor_instalaciones", W_X2, cabeza + r"[+-]\d+,\d+" + unidad + r" \(IC 95 %: " + PM,
+                   fila(parte, corte, "ic_bajo"), 0.05, "{:+.1f}", tabla=T),
+                _c(f"x2_{id_}_alto@confusor_instalaciones", W_X2,
+                   cabeza + r"[+-]\d+,\d+" + unidad + r" \(IC 95 %: [+-]\d+,\d+ a " + PM,
+                   fila(parte, corte, "ic_alto"), 0.05, "{:+.1f}", tabla=T),
+                _c(f"x2_{id_}_n@confusor_instalaciones", W_X2, cabeza + r"[^\n]*?\), " + N + r" tratados",
+                   fila(parte, corte, "n_tratados"), 0, tabla=T)]
+    for nombre, patron in (("otro", r"otro operador " + N + r", mismo"), ("mismo", r"mismo operador " + N + r", hijos"),
+                           ("mezcla", r"hijos de los dos " + N), ("desconocido", r"sin operador " + N)):
+        out.append(_c(f"x2_cuenta_{nombre}@confusor_instalaciones", W_X2, patron, fila("cuenta", nombre, "n_tratados"), 0,
+                      tabla=T))
+    P = "docs/paper/paper.md"
+    frase = r"son del mismo operador que el padre \(X2; de los "
+    total = lambda con: (sum(r[0] for r in con.execute(f"select n_tratados from {T} where diseno = 'X2' and parte = 'cuenta'")  # noqa: E731
+                             .fetchall()) if ok(con) else nan)
+    m = r"[^)]*\)\. Con los de otro operador[^;]*; con los del mismo operador da "
+    out += [_c("x2_paper_total@paper", P, frase + N + r" tratados", total, 0, tabla=T),
+            _c("x2_paper_mismo_cuenta@paper", P, frase + r"\d+ tratados de las celdas de D2, " + N + r" tienen solo hijos del mismo",
+               fila("cuenta", "mismo", "n_tratados"), 0, tabla=T),
+            _c("x2_paper_otro_cuenta@paper", P, frase + r"[^)]*? y " + N + r" solo hijos de otro",
+               fila("cuenta", "otro", "n_tratados"), 0, tabla=T),
+            _c("x2_paper_otro_n@paper", P, r"ni planta de agua con el padre, D2 queda con " + N + r" tratados",
+               fila("att", "otro", "n_tratados"), 0, tabla=T),
+            _c("x2_paper_mismo@paper", P, frase + m + PM, fila("att", "mismo", "est"), 0.05, "{:+.1f}", tabla=T),
+            _c("x2_paper_mismo_bajo@paper", P, frase + m + r"[+-]\d+,\d+ pp \(IC 95%: " + PM, fila("att", "mismo", "ic_bajo"),
+               0.05, "{:+.1f}", tabla=T),
+            _c("x2_paper_mismo_alto@paper", P, frase + m + r"[+-]\d+,\d+ pp \(IC 95%: [+-]\d+,\d+ a " + PM,
+               fila("att", "mismo", "ic_alto"), 0.05, "{:+.1f}", tabla=T),
+            _c("x2_paper_mismo_n@paper", P, frase + m + r"[+-]\d+,\d+ pp \(IC 95%: [+-]\d+,\d+ a [+-]\d+,\d+; " + N + r" tratados",
+               fila("att", "mismo", "n_tratados"), 0, tabla=T)]
+    return out
+
+
+W_X1 = "wiki/hallazgos/extraccion_golpe.md"
+
+
+def _claims_x1() -> list[Claim]:
+    """Cifras de la pagina de X1 (cambio de extraccion) y de su frase en el paper contra mart_extraccion_golpe. Cada cifra se
+    lee con el veredicto impreso al lado: si cambia, da nan (FAIL) y el texto se rehace."""
+    T, TV = "mart_extraccion_golpe", "mart_extraccion_golpe_veredicto"
+    V = "no lo explica"
+    PM = r"([+-]\d+,\d+)"
+    N = r"(\d+)"
+    nan = float("nan")
+    ok = lambda con: con.execute(f"select veredicto from {TV} where diseno = 'X1'").fetchone()[0] == V   # noqa: E731
+
+    def fila(parte: str, corte: str, col: str) -> Callable:
+        return lambda con: (con.execute(f"select {col} from {T} where diseno = 'X1' and parte = ? and corte = ?",
+                                        [parte, corte]).fetchone()[0] if ok(con) else nan)
+
+    out = []
+    for id_, cabeza, parte, corte, unidad in (
+            ("sin", r"extracción \(tratados y controles\): ", "att", "sin_cambio", r" puntos porcentuales"),
+            ("d2", r"D2 completo, con el que se compara: ", "d2", "ATT_W", ""),
+            ("dato", r"cambien o no\): ", "att", "con_dato", ""),
+            ("tasa", r"tratados menos controles: ", "tasa", "cambia", r" puntos")):
+        out += [_c(f"x1_{id_}@extraccion_golpe", W_X1, cabeza + PM, fila(parte, corte, "est"), 0.05, "{:+.1f}", tabla=T),
+                _c(f"x1_{id_}_bajo@extraccion_golpe", W_X1, cabeza + r"[+-]\d+,\d+" + unidad + r" \(IC 95 %: " + PM,
+                   fila(parte, corte, "ic_bajo"), 0.05, "{:+.1f}", tabla=T),
+                _c(f"x1_{id_}_alto@extraccion_golpe", W_X1, cabeza + r"[+-]\d+,\d+" + unidad + r" \(IC 95 %: [+-]\d+,\d+ a " + PM,
+                   fila(parte, corte, "ic_alto"), 0.05, "{:+.1f}", tabla=T)]
+    for id_, cabeza, parte, corte in (("sin", r"extracción \(tratados y controles\): ", "att", "sin_cambio"),
+                                      ("d2", r"D2 completo, con el que se compara: ", "d2", "ATT_W"),
+                                      ("dato", r"cambien o no\): ", "att", "con_dato")):
+        out.append(_c(f"x1_{id_}_n@extraccion_golpe", W_X1, cabeza + r"[^\n]*?\), " + N + r" tratados",
+                      fila(parte, corte, "n_tratados"), 0, tabla=T))
+    for nombre, patron in (("tratados_con_dato", r"Cobertura: " + N + r" de"), ("tratados", r"Cobertura: \d+ de " + N),
+                           ("controles_con_dato", r" %\) y " + N + r" de"), ("controles", r" %\) y \d+ de " + N + r" controles"),
+                           ("tratados_cambian", r"Cambian de etiqueta: " + N + r" tratados"),
+                           ("controles_cambian", r"Cambian de etiqueta: \d+ tratados y " + N + r" controles")):
+        out.append(_c(f"x1_cuenta_{nombre}@extraccion_golpe", W_X1, patron, fila("cuenta", nombre, "n_tratados"), 0, tabla=T))
+    P = "docs/paper/paper.md"
+    frase = r"Sin los padres y controles cuyo sistema de extracción cambia entre la base y el mes 1 \(X1; "
+    out += [_c("x1_paper_cambian@paper", P, frase + N + r" de", fila("cuenta", "tratados_cambian", "n_tratados"), 0, tabla=T),
+            _c("x1_paper_tratados@paper", P, frase + r"\d+ de los " + N + r" tratados", fila("cuenta", "tratados", "n_tratados"), 0, tabla=T),
+            _c("x1_paper_entran@paper", P, frase + r"\d+ de los \d+ tratados de las celdas de D2, de los que " + N + r" entran en D2",
+               fila("d2", "ATT_W", "n_tratados"), 0, tabla=T),
+            _c("x1_paper_sin@paper", P, frase + r"[^)]*\), D2 da " + PM, fila("att", "sin_cambio", "est"), 0.05, "{:+.1f}", tabla=T),
+            _c("x1_paper_bajo@paper", P, frase + r"[^)]*\), D2 da [+-]\d+,\d+ pp \(IC 95%: " + PM, fila("att", "sin_cambio", "ic_bajo"),
+               0.05, "{:+.1f}", tabla=T),
+            _c("x1_paper_alto@paper", P, frase + r"[^)]*\), D2 da [+-]\d+,\d+ pp \(IC 95%: [+-]\d+,\d+ a " + PM,
+               fila("att", "sin_cambio", "ic_alto"), 0.05, "{:+.1f}", tabla=T),
+            _c("x1_paper_n@paper", P, frase + r"[^)]*\), D2 da [+-]\d+,\d+ pp \(IC 95%: [+-]\d+,\d+ a [+-]\d+,\d+; " + N + r" tratados",
+               fila("att", "sin_cambio", "n_tratados"), 0, tabla=T)]
     return out
 
 
@@ -3099,7 +3254,7 @@ def _claims_globo() -> list[Claim]:
         _c("globo_vm_bajo@globo", W_GLOBO, r"rinden <b>entre " + N + r" y", _q(bl.format(c="estimacion", m=desc), -100)),
         _c("globo_vm_alto@globo", W_GLOBO, r"rinden <b>entre \d+ y " + N + r" puntos menos</b>", _q(bl.format(c="estimacion", m=orig), -100)),
     ]
-    for cid, nom, pre in (("colorado", "Colorado", "co"), ("wyoming", "Wyoming", "wy")):
+    for cid, nom, pre in (("colorado", "Colorado", "co"), ("wyoming", "Wyoming", "wy"), ("bc", "Columbia Británica", "bc")):
         v = f"from {CUENCAS[cid].tabla_veredicto} where k = 1"
         cabeza = r"<b>" + nom + r", [^<]*</b> Brecha al mes 1 de <b>"
         ic = r"-?\d+,\d+ puntos</b> \(intervalo de 95% por bloques de 5 km: "
@@ -4862,6 +5017,11 @@ def _claims_paper_d() -> list[Claim]:
         "wy_lo": (1, rep("ic_bajo_bloque", False, 100, "wyoming"), "mart_replicacion_wyoming", "wyoming"),
         "wy_hi": (1, rep("ic_alto_bloque", False, 100, "wyoming"), "mart_replicacion_wyoming", "wyoming"),
         "wy_p": (1, rep("brecha_previa_limpia", False, 100, "wyoming"), "mart_replicacion_wyoming", "wyoming"),
+        "bc_n": (0, rep("n_cercanos", True, 1, "bc"), "mart_replicacion_bc", "bc"),
+        "bc_b": (1, rep("brecha", True, 100, "bc"), "mart_replicacion_bc", "bc"),
+        "bc_lo": (1, rep("ic_bajo_bloque", True, 100, "bc"), "mart_replicacion_bc", "bc"),
+        "bc_hi": (1, rep("ic_alto_bloque", True, 100, "bc"), "mart_replicacion_bc", "bc"),
+        "bc_p": (1, rep("brecha_previa_limpia", True, 100, "bc"), "mart_replicacion_bc", "bc"),
         # 5 que no afirmamos y 6 limitaciones
         "r2": (2, _costo_cv_r2("modelo"), "mart_costo_cv"), "r2m": (2, _costo_cv_r2("media_area"), "mart_costo_cv"),
         "lim_bajo": (0, _pretrend_descontada("mart_placebo_pretrend"), "mart_placebo_pretrend"),
@@ -4869,6 +5029,17 @@ def _claims_paper_d() -> list[Claim]:
         "anillo": (1, anillo, "mart_descomposicion_distancia"), "cab": (1, _desc_cabecera, "mart_descomposicion_distancia"),
         "e2m6": (1, e2_mes(6, "valor"), "mart_apilado_e2"), "e2m6lo": (1, e2_mes(6, "ic_bajo"), "mart_apilado_e2"),
         "e2m6hi": (1, e2_mes(6, "ic_alto"), "mart_apilado_e2"),
+        "gr01": (1, (lambda con: con.execute("select att from mart_causal_gradiente where nombre = '0 a 1 km'").fetchone()[0]), "mart_causal_gradiente"),
+        "gr12": (1, (lambda con: con.execute("select att from mart_causal_gradiente where nombre = '1 a 2 km'").fetchone()[0]), "mart_causal_gradiente"),
+        "gr12lo": (1, (lambda con: con.execute("select ic_bajo from mart_causal_gradiente where nombre = '1 a 2 km'").fetchone()[0]), "mart_causal_gradiente"), "gr12hi": (1, (lambda con: con.execute("select ic_alto from mart_causal_gradiente where nombre = '1 a 2 km'").fetchone()[0]), "mart_causal_gradiente"),
+        "gr25": (1, (lambda con: con.execute("select att from mart_causal_gradiente where nombre = '2 a 5 km'").fetchone()[0]), "mart_causal_gradiente"),
+        "gr25lo": (1, (lambda con: con.execute("select ic_bajo from mart_causal_gradiente where nombre = '2 a 5 km'").fetchone()[0]), "mart_causal_gradiente"), "gr25hi": (1, (lambda con: con.execute("select ic_alto from mart_causal_gradiente where nombre = '2 a 5 km'").fetchone()[0]), "mart_causal_gradiente"),
+        "gr510": (1, (lambda con: con.execute("select att from mart_causal_gradiente where nombre = '5 a 10 km'").fetchone()[0]), "mart_causal_gradiente"),
+        "gr510lo": (1, (lambda con: con.execute("select ic_bajo from mart_causal_gradiente where nombre = '5 a 10 km'").fetchone()[0]), "mart_causal_gradiente"), "gr510hi": (1, (lambda con: con.execute("select ic_alto from mart_causal_gradiente where nombre = '5 a 10 km'").fetchone()[0]), "mart_causal_gradiente"),
+        "grc5": (1, (lambda con: con.execute("select dif from mart_causal_gradiente where nombre = 'C_5'").fetchone()[0]), "mart_causal_gradiente"),
+        "grc5lo": (1, (lambda con: con.execute("select dif_bajo from mart_causal_gradiente where nombre = 'C_5'").fetchone()[0]), "mart_causal_gradiente"), "grc5hi": (1, (lambda con: con.execute("select dif_alto from mart_causal_gradiente where nombre = 'C_5'").fetchone()[0]), "mart_causal_gradiente"),
+        "grdif": (1, (lambda con: con.execute("select dif from mart_causal_gradiente where nombre = '5 a 10 km'").fetchone()[0]), "mart_causal_gradiente"), "grdiflo": (1, (lambda con: con.execute("select dif_bajo from mart_causal_gradiente where nombre = '5 a 10 km'").fetchone()[0]), "mart_causal_gradiente"),
+        "grdifhi": (1, (lambda con: con.execute("select dif_alto from mart_causal_gradiente where nombre = '5 a 10 km'").fetchone()[0]), "mart_causal_gradiente"), "grc5x": (0, (lambda con: round(con.execute("select (dif_alto - dif_bajo) / 2.0 from mart_causal_gradiente where nombre = 'C_5'").fetchone()[0])), "mart_causal_gradiente"), "grc5n": (0, (lambda con: con.execute("select n_tratados from mart_causal_gradiente where nombre = 'C_5'").fetchone()[0]), "mart_causal_gradiente"),
     }
     frases = [
         ("ffalsas", P, "Con fechas falsas, la brecha del mes 1 va de <ffmin:n> a <ffmax:n> puntos y todos los intervalos incluyen el cero."),
@@ -4880,13 +5051,32 @@ def _claims_paper_d() -> list[Claim]:
         ("repl", P, "la brecha del mes 1 **se replica en <repk:i> de <repn:i> cuencas**"),
         ("fila_co", P, "| Colorado (cuenca DJ) | <co_n:i> | <co_b:n> | <co_lo:n> a <co_hi:n> | <co_p:n> | se replica |"),
         ("fila_wy", P, "| Wyoming | <wy_n:i> | <wy_b:n> | <wy_lo:n> a <wy_hi:n> | <wy_p:n> | no se replica |"),
+        ("fila_bc", P, "| Columbia Británica (Montney) | <bc_n:i> | <bc_b:n> | <bc_lo:n> a <bc_hi:n> | <bc_p:n> | se replica |"),
         ("costo", P, "(R2 fuera de muestra de <r2:n>, contra <r2m:n> de predecir la media del área)"),
         ("rango", P, "por eso se da un rango (<lim_bajo:i> a <lim_alto:i>) y no un número"),
         ("anillo", P, "rinden <anillo:n> puntos más que los de 2 a 5 km (con la base de los meses -6 a -4; prueba agregada después de ver "
                       "resultados); contra el anillo la brecha del mes 1 es <cab:n> puntos."),
         ("e2_mes6", P, "E2, sin muestra, da <e2m6:n> puntos al mes 6 (IC <e2m6lo:n> a <e2m6hi:n>)"),
+        ("gradiente", P, "<gr01:n> pp a menos de 1 km, <gr12:n> pp a 1 a 2 km (IC <gr12lo:n> a <gr12hi:n>), <gr25:n> pp a 2 a 5 km "
+                         "(IC <gr25lo:n> a <gr25hi:n>) y <gr510:n> pp a 5 a 10 km (IC <gr510lo:n> a <gr510hi:n>); la diferencia entre la "
+                         "primera y la última banda es <grdif:n> pp (IC <grdiflo:n> a <grdifhi:n>)."),
+        ("gradiente_c5", P, "con controles limpios a 5 km la suba cambia <grc5:n> pp (IC <grc5lo:n> a <grc5hi:n>), un intervalo ancho "
+                            "con <grc5n:i> padres, unas <grc5x:i> veces el umbral de movimiento de la regla"),
     ]
     return _claims_frases("paper_d", frases, slots)
+
+
+def _claims_potencia() -> list[Claim]:
+    """El MDE del corte de agua sin YPF (pipeline.potencia_operadores, regla c62e359) en su pagina del wiki."""
+    P, T = "wiki/hallazgos/potencia_operadores.md", "mart_potencia_operadores"
+
+    def col(c: str, f: float = 1.0) -> Callable:
+        return lambda con: f * con.execute(f"select {c} from {T} where operador = 'YPF'").fetchone()[0]
+    d1 = "{:.1f}"
+    return [_c("pot_est@wiki", P, r"\*\*Sin YPF: " + SD + " puntos", col("est"), 0.05, d1, tabla=T),
+            _c("pot_mde@wiki", P, r"MDE al 80% " + DEC + " puntos", col("mde_80"), 0.05, d1, tabla=T),
+            _c("pot_d2@wiki", P, r"contra " + DEC + " de D2", col("att_d2"), 0.05, d1, tabla=T),
+            _c("pot_potencia@wiki", P, r"\| " + N + r"% \|", col("potencia_d2", 100), 0.5, "{:.0f}", tabla=T)]
 
 
 CLAIMS: list[Claim] = [
@@ -4996,11 +5186,15 @@ CLAIMS: list[Claim] = [
     *_claims_siguiente_nivel(),
     *_claims_apilado_e2(),
     *_claims_d14(),
+    *_claims_balance_agua(),
+    *_claims_x2(),
     *_claims_r1(),
+    *_claims_x1(),
     *_claims_paper_a(),
     *_claims_paper_b(),
     *_claims_paper_c(),
     *_claims_paper_d(),
+    *_claims_potencia(),
     *_claims_inferencia(),
     *_claims_espera(),
     *_claims_informe(),
@@ -5030,6 +5224,8 @@ CLAIMS: list[Claim] = [
     *_claims_replicacion(),
     *_claims_wyoming(),
     *_claims_replicacion(WYOMING),
+    *_claims_replicacion(BC),
+    *_claims_bc_gas(),
     *_claims_familia(),
     _c("sinc_pendiente@readme", R, r"la brecha del mes 0 cambia " + SD + r" puntos por cada 0,1", _sinc_pend(0, "pendiente", 10), 0.05, "{:.1f}"),
     _c("sinc_ic_bajo@readme", R, r"IC 95%: " + SD + r" a -?\d+,\d+; el mes previo", _sinc_pend(0, "ic_bajo", 10), 0.05, "{:.1f}"),
@@ -5433,6 +5629,9 @@ PAPER_DEF_B: tuple[str, ...] = (
 )
 
 PAPER_DEF_C: tuple[str, ...] = (
+    r"\*\*X2\.\*\*", r"\(X2; ",  # el nombre del chequeo de instalaciones compartidas (regla 4fe4d1e), no una cifra
+    r"\*\*X1\.\*\*", r"\(X1; ",  # el nombre del chequeo de extraccion (regla 24ecc27), no una cifra
+    r"entre la base y el mes 1",  # la ventana de X1: de la base de W a los meses de resultado 0 y 1 de dW
     r"el mayor de los meses 0 y 1 como en D2, con 6 meses previos limpios en vez de 12",  # R1 mide como D2 con una ventana previa de 6 meses, no 12 (la regla 0670d9c)
     r"a menos de 1 km",  # el golpe que define al padre y la serie cortada de D10 (KM_TRATADO): una distancia de diseno
     r"IC 95%",  # el nivel de los intervalos, en el encabezado de la tabla
@@ -5454,12 +5653,25 @@ PAPER_DEF_C: tuple[str, ...] = (
 )
 
 PAPER_DEF_D: tuple[str, ...] = (
+    # gradiente del agua: bandas de distancia y km de los controles limpios (definiciones de la regla 94daa66)
+    r"a menos de 1 km, ",
+    r"pp a 1 a 2 km \(IC", r"pp a 2 a 5 km \(IC", r"pp a 5 a 10 km \(IC",
+    r"un padre a 2 a 5 km de su golpe", r"con controles limpios a 5 km", r"a 10 y 20 km no hay muestra",
     # 8. Referencias de método: año, volumen, número, páginas, DOI y versión de cada fuente
     r"\(2023\)\. A More Credible Approach to Parallel Trends\. \*Review of Economic Studies\*, 90\(5\), 2555-2591\. "
     r"doi:10\.1093/restud/rdad018",
     r"\(2023\)\. Inference for Linear Conditional Moment Inequalities\. \*Review of Economic Studies\*, 90\(6\), "
     r"2763-2791\. doi:10\.1093/restud/rdad004",
     r"HonestDiD, paquete de R, versión 0\.2\.8",
+    # 8. Referencias de método: diseños escalonados y derrames (sección 6.1); año, volumen, páginas, DOI y versión leída
+    r"\(2020\)\. Two-Way Fixed Effects Estimators with Heterogeneous Treatment Effects\. \*American Economic Review\*, "
+    r"110\(9\), 2964-2996\. doi:10\.1257/aer\.20181169\. Leído en arXiv:1803\.08807v7",
+    r"\(2021\)\. Difference-in-Differences with Multiple Time Periods\. \*Journal of Econometrics\*, 225\(2\), 200-230\. "
+    r"Leído en arXiv:1803\.09015v4",
+    r"\(2021\)\. Estimating Dynamic Treatment Effects in Event Studies with Heterogeneous Treatment Effects\. "
+    r"\*Journal of Econometrics\*, 225\(2\), 175-199\. Leído en arXiv:1804\.05785",
+    r"arXiv:2108\.12419v5", r"arXiv:2105\.03737v3", r"MPRA Paper No\. 81604", r"arXiv:2201\.01194v3",
+    r"### 6\.1 Qué dice la literatura", r"\(sección 6\.1\)", r"anillo exterior de la sección 6 es",   # títulos y remisiones internas
     r"Qué se leyó de cada una: \s*, sección 14",
     r"IC 95% por bloques de 5 km",   # el IC 95% y el bloque de 5 km del bootstrap: la definicion del intervalo
     r"fechas falsas, la brecha del mes 1 va de",   # el mes 1 del resultado principal

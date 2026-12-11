@@ -210,6 +210,14 @@ HIPOTESIS = [
               "Wyoming, pipeline/wyoming/__init__.py).",
               "select greatest(ic_alto_bloque, abs(brecha_previa_limpia) - abs(brecha)) from mart_replicacion_wyoming where k = 1 limit 1",
               "<", 0.0, "índice", almacen="wyoming"),
+    Hipotesis("replicacion_bc",
+              "Réplica en Columbia Británica (Montney, BCER): se sostiene si el IC 95% por bloques espaciales de 5 km de la brecha del "
+              "mes 1 del índice de líquido (petróleo más condensado) de los padres queda por debajo de cero y la brecha previa a la "
+              "fractura con base limpia es menor, en valor absoluto, que la del mes 1; si no, no se replica. El valor es el mayor entre "
+              "el límite superior de ese IC y la diferencia de valores absolutos (previa menos mes 1), y se sostiene si es menor que "
+              "cero (misma regla que la de Colorado, fijada en b13c00e con la enmienda 5cd04f7, pipeline/bc/__init__.py).",
+              "select greatest(ic_alto_bloque, abs(brecha_previa_limpia) - abs(brecha)) from mart_replicacion_bc where k = 1 limit 1",
+              "<", 0.0, "índice", almacen="bc"),
 ]
 
 

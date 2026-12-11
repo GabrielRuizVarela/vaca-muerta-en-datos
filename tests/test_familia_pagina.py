@@ -26,14 +26,15 @@ def _almacen(id_: str, se_replica: bool, brecha: float, previa: float, hijos: in
     return con
 
 
-def _cons(co: bool, wy: bool):
-    return {"colorado": _almacen("colorado", co, -0.2, -0.05), "wyoming": _almacen("wyoming", wy, -0.1, -0.12)}
+def _cons(co: bool, wy: bool, bc: bool = True):
+    return {"colorado": _almacen("colorado", co, -0.2, -0.05), "wyoming": _almacen("wyoming", wy, -0.1, -0.12),
+            "bc": _almacen("bc", bc, -0.15, -0.04)}
 
 
-@pytest.mark.parametrize("co,wy,k", [(True, True, 2), (True, False, 1), (False, False, 0)])
-def test_la_lectura_sale_de_la_columna_se_replica_de_cada_cuenca(co, wy, k):
-    r = familia.resultados_desde(_cons(co, wy))
-    assert [i for i in r] == ["colorado", "wyoming"]
+@pytest.mark.parametrize("co,wy,bc,k", [(True, True, True, 3), (True, False, True, 2), (False, False, False, 0)])
+def test_la_lectura_sale_de_la_columna_se_replica_de_cada_cuenca(co, wy, bc, k):
+    r = familia.resultados_desde(_cons(co, wy, bc))
+    assert [i for i in r] == ["colorado", "wyoming", "bc"]
     assert familia.lectura_familia(r)["k"] == k
 
 
@@ -45,18 +46,20 @@ def test_sin_el_warehouse_de_una_cuenca_no_hay_lectura():
 
 
 def test_una_cuenca_con_pocos_hijos_o_sin_valor_no_tiene_lectura():
-    cons = {"colorado": _almacen("colorado", True, -0.2, -0.05), "wyoming": _almacen("wyoming", True, -0.1, -0.02, hijos=10)}
+    cons = {"colorado": _almacen("colorado", True, -0.2, -0.05), "wyoming": _almacen("wyoming", True, -0.1, -0.02, hijos=10),
+            "bc": _almacen("bc", False, -0.15, -0.04)}
     r = familia.resultados_desde(cons)
     assert r["colorado"] == (True, "") and r["wyoming"][0] is None and "menos de 30" in r["wyoming"][1]
-    assert familia.lectura_familia(r)["k"] == 1 and familia.lectura_familia(r)["n"] == 2
+    assert familia.lectura_familia(r)["k"] == 1 and familia.lectura_familia(r)["n"] == 3
     cons["wyoming"] = _almacen("wyoming", True, -0.1, -0.02)
     cons["wyoming"].execute("update mart_replicacion_wyoming set valor = 'nan'::double")
     assert familia.resultados_desde(cons)["wyoming"][0] is None
 
 
 def test_la_pagina_lista_las_cuencas_y_no_promedia():
-    t = familia.pagina_familia(_cons(True, False))
-    assert "**Se replica en 1 de 2 cuencas: Colorado (se replica); Wyoming (no se replica).**" in t
+    t = familia.pagina_familia(_cons(True, False, True))
+    assert "**Se replica en 2 de 3 cuencas: Colorado (se replica); Wyoming (no se replica); Columbia Británica (se replica).**" in t
+    assert "| Columbia Británica | 100 | 50 | 500 | -15,0 |" in t
     assert "| Colorado | 100 | 50 | 500 | -20,0 |" in t
     assert "| Wyoming | 100 | 50 | 500 | -10,0 |" in t
     assert "## Qué no es" in t and "estimación conjunta" in t
@@ -72,9 +75,9 @@ def test_main_sale_con_2_si_falta_un_almacen(monkeypatch, tmp_path, capsys):
 
 def test_los_claims_de_la_familia_encuentran_su_cifra_en_las_paginas_publicadas():
     fam = [c for c in claims.CLAIMS if c.id.startswith("fam_") or c.id.startswith("wy_readme_")]
-    assert len(fam) == 27
+    assert len(fam) == 35
     assert len({c.id for c in fam}) == len(fam)
-    assert {c.almacen for c in fam} == {"colorado", "wyoming", "familia"}
+    assert {c.almacen for c in fam} == {"colorado", "wyoming", "bc", "familia"}
     for c in fam:
         texto = (ROOT / c.fichero).read_text(encoding="utf-8")
         assert claims.extraer(texto, c.patron) is not None, f"{c.id}: la cifra no esta en {c.fichero}"
@@ -83,7 +86,7 @@ def test_los_claims_de_la_familia_encuentran_su_cifra_en_las_paginas_publicadas(
 def test_los_claims_de_la_familia_se_saltan_si_falta_un_warehouse(tmp_path):
     fam = [c for c in claims.CLAIMS if c.almacen == "familia"]
     assert fam
-    res = claims.verificar(fam, raiz=ROOT, wh=tmp_path / "a.duckdb", wh_co=tmp_path / "b.duckdb", wh_alm={"wyoming": tmp_path / "c.duckdb"})
+    res = claims.verificar(fam, raiz=ROOT, wh=tmp_path / "a.duckdb", wh_co=tmp_path / "b.duckdb", wh_alm={"wyoming": tmp_path / "c.duckdb", "bc": tmp_path / "d.duckdb"})
     assert {r.estado for r in res} == {"SKIP"}
 
 

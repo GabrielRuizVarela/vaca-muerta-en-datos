@@ -284,7 +284,123 @@ def contar(path=DATA / "warehouse.duckdb") -> None:
         print(f"[gradiente] {d['nombre']}: {conteo(D, d['celdas'])}")
 
 
+
+COLS = [("tipo", "varchar"), ("nombre", "varchar"), ("n_tratados", "integer"), ("n_controles", "integer"),
+        ("n_bloques", "integer"), ("con_muestra", "boolean"), ("att", "double"), ("ic_bajo", "double"),
+        ("ic_alto", "double"), ("dif", "double"), ("dif_bajo", "double"), ("dif_alto", "double")]
+COLS_VEREDICTO = [("prueba", "varchar"), ("veredicto", "varchar"), ("texto", "varchar")]
+
+
+def _f(x: float, dec: int = 1) -> str:
+    return "sin dato" if x != x else f"{x:.{dec}f}".replace(".", ",")
+
+
+def correr(D: dict, att_d2: float) -> tuple[list[tuple], list[tuple]]:
+    """Calcula bandas, variantes, diferencias y veredictos. Devuelve las filas de los dos marts."""
+    ds = disenos(D)
+    wells = [np.concatenate([ce["tratados"], ce["controles"]]) for d in ds for ce in d["celdas"]]
+    wells = np.unique(np.concatenate(wells)) if wells else np.zeros(0, dtype=np.int64)
+    W = causal._pesos_bloques(D, wells, causal.REPS, np.random.default_rng(SEMILLA_GRADIENTE))
+    res = {}
+    for d in ds:
+        vt, vc = causal._valores_agua(D, d["celdas"], 0)
+        r = causal._bootstrap_prep(D, causal._preparar(d["celdas"], vt, vc), W)
+        minimo = MIN_TRATADOS_BANDA if d["tipo"] == "banda" else MIN_TRATADOS_VARIANTE
+        r["con_muestra"] = r["n_tratados"] >= minimo
+        r["n_bloques"] = conteo(D, d["celdas"])["n_bloques"]
+        res[d["nombre"]] = (d, r)
+    ref = res[nombre_banda(BANDA_REFERENCIA)][1]
+    c2 = res["C_2"][1]
+    filas = []
+    for nombre, (d, r) in res.items():
+        base = ref if d["tipo"] == "banda" else c2
+        dv = base["vals"] - r["vals"] if d["tipo"] == "banda" else r["vals"] - c2["vals"]
+        dif = (base["est"] - r["est"]) if d["tipo"] == "banda" else (r["est"] - c2["est"])
+        lo, hi = causal._ic(dv)
+        filas.append((d["tipo"], nombre, r["n_tratados"], r["n_controles"], r["n_bloques"], bool(r["con_muestra"]),
+                      r["est"], r["ic_bajo"], r["ic_alto"], dif, lo, hi))
+    por = {f[1]: f for f in filas}
+    lej = por[nombre_banda(BANDA_LEJANA)]
+    v1 = veredicto_apaga(lej[5], lej[10], lej[7], lej[8])
+    orden = [por[nombre_banda(b)][6] for b in BANDAS if por[nombre_banda(b)][5]]
+    monotona = all(x > y for x, y in zip(orden, orden[1:]))
+    t1 = (f"la suba del corte de agua es {_f(por[nombre_banda(BANDA_REFERENCIA)][6])} pp a menos de 1 km y "
+          f"{_f(lej[6])} pp a 5 a 10 km (IC {_f(lej[7])} a {_f(lej[8])}); la diferencia es {_f(lej[9])} pp "
+          f"(IC {_f(lej[10])} a {_f(lej[11])}). Informado, no decide: las bandas con muestra "
+          + ("bajan en orden" if monotona else "no bajan en orden"))
+    var = [(x, por[f"C_{x:g}"][5], por[f"C_{x:g}"][9], por[f"C_{x:g}"][10], por[f"C_{x:g}"][11])
+           for x in LIMPIOS_CONTROL[1:]]
+    b25 = por[nombre_banda(BANDA_CERCANA_CONTROL)]
+    v2, movidas = veredicto_cero(var, (b25[5], b25[6], b25[7], b25[8]))
+    partes = [f"C_{x:g}: " + (f"{_f(dif)} pp (IC {_f(lo)} a {_f(hi)})" if m else "sin muestra")
+              for x, m, dif, lo, hi in var]
+    t2 = ("con los mismos tratados de D2 y controles limpios a más distancia, la suba cambia en " + "; ".join(partes)
+          + f"; un padre a 2 a 5 km de su golpe recibe {_f(b25[6])} pp (IC {_f(b25[7])} a {_f(b25[8])})"
+          + (f"; se mueven: {', '.join(f'C_{x:g}' for x in movidas)}" if movidas else "")
+          + "".join(f". Ojo: el IC de C_{x:g} va de {_f(lo)} a {_f(hi)} pp, unas {round((hi - lo) / UMBRAL_MOVIMIENTO_PP):d} "
+                    f"veces el umbral de {_f(UMBRAL_MOVIMIENTO_PP, 0)} pp; la prueba no ve un movimiento, no lo descarta"
+                    for x, m, dif, lo, hi in var if m)
+          + (f"; {' y '.join(f'C_{x:g}' for x, m, *_ in var if not m)} no tienen muestra"
+             if any(not m for _, m, *_ in var) else ""))
+    d0 = abs(ref["est"] - att_d2)
+    t3 = (("reproduce D2" if d0 <= TOLERANCIA_D2_PP else "no reproduce D2")
+          + f": banda 0 a 1 km {_f(ref['est'], 2)} pp contra D2 {_f(att_d2, 2)} pp")
+    ver = [("se apaga", v1, t1), ("cero limpio", v2, t2), ("consistencia", "", t3)]
+    return filas, ver
+
+
+def pagina(con) -> str:
+    filas = con.execute("select * from mart_causal_gradiente").fetchall()
+    ver = {p: (v, t) for p, v, t in con.execute("select * from mart_causal_gradiente_veredicto").fetchall()}
+    L = ["# Gradiente de distancia del corte de agua (D2)", "",
+         "Página generada por `pipeline/causal_gradiente.py`. Pregunta si la suba del corte de agua de D2 se apaga con la "
+         "distancia al hijo y si el control de D2 es un cero limpio (la limitación de la sección 6 del paper). Regla "
+         "fijada antes de calcular en el commit `94daa66`, después de ver D2 y el [anillo de control](anillo.md), que "
+         "mira la brecha del petróleo y no el agua.", "",
+         "## Veredictos", "",
+         f"- **Se apaga: {ver['se apaga'][0]}.** {ver['se apaga'][1]}.",
+         f"- **Cero limpio: {ver['cero limpio'][0]}.** {ver['cero limpio'][1]}.",
+         f"- Control de consistencia: {ver['consistencia'][1]}.", "",
+         "## Bandas y variantes", "",
+         "Bandas: el golpe que define la cohorte cae en esa banda, contra los controles de D2. Variantes: los tratados de "
+         "D2 contra controles limpios a más distancia. Diferencia: banda a menos de 1 km menos la banda; variante menos C_2.",
+         "",
+         "| Diseño | Tratados | Controles | Bloques | Muestra | ATT_W (pp) | IC 95% | Diferencia | IC 95% |",
+         "| --- | ---: | ---: | ---: | --- | ---: | --- | ---: | --- |"]
+    for tipo, nombre, nt, nc, nb, m, att, lo, hi, dif, dlo, dhi in filas:
+        L.append(f"| {nombre} | {nt} | {nc} | {nb} | {'sí' if m else 'no'} | {_f(att)} | {_f(lo)} a {_f(hi)} | "
+                 f"{_f(dif)} | {_f(dlo)} a {_f(dhi)} |")
+    L += ["", "## Qué no prueba", "",
+          "- Las bandas lejanas comparan zonas distintas (geología, operador, época); una suba distinta puede ser un "
+          "gradiente entre zonas.",
+          "- Un padre cuyo primer golpe cercano está a 5 a 10 km suele estar en la periferia del campo: la muestra no es "
+          "la de D2.",
+          "- Mide la proporción de agua, no su volumen, como D2.",
+          "- ACLARACION (2026-12-11, revisión del PR #264): el mínimo de 100 tratados por banda (MIN_TRATADOS_BANDA) se "
+          "fijó después de contar los tratados por banda (468, 491, 297, 177 y 61, de la cuenta previa a la regla), sin "
+          "ninguna suba calculada. Ese valor es el que deja sin muestra la banda de 10 a 20 km.",
+          "- Los IC son por bloques de 5 km, sin ajuste por comparaciones múltiples; queda fuera de la familia de Holm.", ""]
+    return "\n".join(L)
+
+
+def main(path=DATA / "warehouse.duckdb") -> None:
+    from pipeline.costo import _escribir
+    con = duckdb.connect(str(path))
+    D = cargar(con)
+    att_d2 = con.execute("select valor from mart_causal_veredicto where diseno = 'D2'").fetchone()[0]
+    filas, ver = correr(D, float(att_d2))
+    _escribir(con, "mart_causal_gradiente", COLS, filas)
+    _escribir(con, "mart_causal_gradiente_veredicto", COLS_VEREDICTO, ver)
+    for f in filas:
+        print("[gradiente]", f)
+    for v in ver:
+        print("[gradiente]", v)
+    (DATA.parent / "wiki" / "hallazgos" / "gradiente.md").write_text(pagina(con), encoding="utf-8")
+    con.close()
+
 if __name__ == "__main__":
     import sys
     if "--contar" in sys.argv:
         contar()
+    else:
+        main()

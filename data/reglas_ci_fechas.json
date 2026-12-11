@@ -1,0 +1,922 @@
+{
+ "commits": {
+  "027e542": {
+   "corridas": [],
+   "fecha_git": "2026-12-10T21:00:49-03:00",
+   "prs": [
+    {
+     "created_at": "2026-12-11T04:43:47Z",
+     "merged_at": "2026-12-11T10:07:55Z",
+     "number": 261
+    }
+   ],
+   "sha": "027e542f96a10d133876524ef270572034ed0728"
+  },
+  "052ee98": {
+   "corridas": [],
+   "fecha_git": "2026-11-26T09:03:43-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-26T13:15:05Z",
+     "merged_at": "2026-11-26T15:53:25Z",
+     "number": 197
+    }
+   ],
+   "sha": "052ee9872882a89f91b3c2b27106cecdfe7410dc"
+  },
+  "0670d9c": {
+   "corridas": [],
+   "fecha_git": "2026-11-28T13:40:31-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-28T16:44:48Z",
+     "merged_at": "2026-11-28T19:27:59Z",
+     "number": 230
+    }
+   ],
+   "sha": "0670d9c4e03ca1e11e102d99b94d9a567f14ab51"
+  },
+  "06f7720": {
+   "corridas": [],
+   "fecha_git": "2026-11-27T05:55:58-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-27T10:20:17Z",
+     "merged_at": "2026-11-27T15:11:54Z",
+     "number": 217
+    }
+   ],
+   "sha": "06f77209e4bcd59c95655788e8dc6ce73b45f191"
+  },
+  "0a71605": {
+   "corridas": [],
+   "fecha_git": "2026-11-26T09:08:27-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-26T13:15:05Z",
+     "merged_at": "2026-11-26T15:53:25Z",
+     "number": 197
+    }
+   ],
+   "sha": "0a716051800d4d7212b0f02b1200fa119fff8ced"
+  },
+  "19415b3": {
+   "corridas": [],
+   "fecha_git": "2026-11-26T08:11:21-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-26T13:15:05Z",
+     "merged_at": "2026-11-26T15:53:25Z",
+     "number": 197
+    }
+   ],
+   "sha": "19415b30c32e6e4c519442b865f2f3bc3b932b80"
+  },
+  "1fa3b55": {
+   "corridas": [],
+   "fecha_git": "2026-11-30T00:52:50-03:00",
+   "prs": [
+    {
+     "created_at": "2026-12-11T04:43:57Z",
+     "merged_at": "2026-12-11T10:54:41Z",
+     "number": 262
+    }
+   ],
+   "sha": "1fa3b559b48981a2504c76a245381a709b8ff5a3"
+  },
+  "21e1a91": {
+   "corridas": [],
+   "fecha_git": "2026-11-27T07:00:17-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-27T10:20:17Z",
+     "merged_at": "2026-11-27T15:11:54Z",
+     "number": 217
+    }
+   ],
+   "sha": "21e1a91a4c6cc72f35d20eb7419fbebb6dbdce58"
+  },
+  "24ecc27": {
+   "corridas": [],
+   "fecha_git": "2026-11-29T21:19:20-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-30T02:20:15Z",
+     "merged_at": "2026-12-11T04:55:23Z",
+     "number": 251
+    }
+   ],
+   "sha": "24ecc275ceb294c15f2b726c64eef2941bfbc472"
+  },
+  "275086f": {
+   "corridas": [],
+   "fecha_git": "2026-11-30T00:55:55-03:00",
+   "prs": [
+    {
+     "created_at": "2026-12-11T00:07:31Z",
+     "merged_at": "2026-12-11T05:56:41Z",
+     "number": 260
+    }
+   ],
+   "sha": "275086f839ab6030a3ae21b5c254157bad471929"
+  },
+  "2d34af6": {
+   "corridas": [],
+   "fecha_git": "2026-11-26T09:06:23-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-26T13:15:05Z",
+     "merged_at": "2026-11-26T15:53:25Z",
+     "number": 197
+    }
+   ],
+   "sha": "2d34af6ffd514e7b18094f0af34a8904133a9fb4"
+  },
+  "2ee52dd": {
+   "corridas": [],
+   "fecha_git": "2026-11-27T01:20:36-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-27T04:27:20Z",
+     "merged_at": "2026-11-27T07:10:49Z",
+     "number": 213
+    }
+   ],
+   "sha": "2ee52ddee5297af4f574be059d48942b5a7ee543"
+  },
+  "2ffa2ef": {
+   "corridas": [],
+   "fecha_git": "2026-11-27T00:57:35-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-27T04:27:20Z",
+     "merged_at": "2026-11-27T07:10:49Z",
+     "number": 213
+    }
+   ],
+   "sha": "2ffa2effde17b7e65c33c371d473ce2f9baafdd8"
+  },
+  "30bae37": {
+   "corridas": [
+    {
+     "created_at": "2026-11-23T17:49:55Z",
+     "event": "pull_request"
+    }
+   ],
+   "fecha_git": "2026-11-23T14:49:46-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-23T17:33:51Z",
+     "merged_at": "2026-11-24T01:21:55Z",
+     "number": 157
+    }
+   ],
+   "sha": "30bae37d5a1fb6baed775de015b221124657ed00"
+  },
+  "313c34f": {
+   "corridas": [],
+   "fecha_git": "2026-11-22T01:13:13-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-22T04:14:31Z",
+     "merged_at": "2026-11-22T05:21:45Z",
+     "number": 106
+    }
+   ],
+   "sha": "313c34ff67c24aa1f4da723d61faa6b221f2b264"
+  },
+  "39c7dfe": {
+   "corridas": [],
+   "fecha_git": "2026-11-15T18:19:39-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-15T21:33:53Z",
+     "merged_at": "2026-11-15T22:49:58Z",
+     "number": 32
+    }
+   ],
+   "sha": "39c7dfe5d9fdb3c48953dcb8b71d657ddeada4ba"
+  },
+  "3b1620a": {
+   "corridas": [],
+   "fecha_git": "2026-11-26T09:06:05-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-26T13:15:05Z",
+     "merged_at": "2026-11-26T15:53:25Z",
+     "number": 197
+    }
+   ],
+   "sha": "3b1620a7843dc4a92d397784daf70de4248b3d87"
+  },
+  "3c81d21": {
+   "corridas": [
+    {
+     "created_at": "2026-11-15T21:33:56Z",
+     "event": "pull_request"
+    }
+   ],
+   "fecha_git": "2026-11-15T18:33:36-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-15T21:33:53Z",
+     "merged_at": "2026-11-15T22:49:58Z",
+     "number": 32
+    }
+   ],
+   "sha": "3c81d212ffc097ab6bfea0b40098ec8237592404"
+  },
+  "4b19b90": {
+   "corridas": [],
+   "fecha_git": "2026-11-20T17:33:59-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-20T21:05:45Z",
+     "merged_at": "2026-11-20T22:18:14Z",
+     "number": 92
+    }
+   ],
+   "sha": "4b19b90f0918fece2c713260ffa8a77e552d801c"
+  },
+  "4f93f29": {
+   "corridas": [],
+   "fecha_git": "2026-12-10T21:00:50-03:00",
+   "prs": [
+    {
+     "created_at": "2026-12-11T04:43:57Z",
+     "merged_at": "2026-12-11T10:54:41Z",
+     "number": 262
+    }
+   ],
+   "sha": "4f93f29c52add6e5c92595d137ea497af38468a9"
+  },
+  "4fe4d1e": {
+   "corridas": [],
+   "fecha_git": "2026-11-30T00:52:52-03:00",
+   "prs": [
+    {
+     "created_at": "2026-12-11T04:43:47Z",
+     "merged_at": "2026-12-11T10:07:55Z",
+     "number": 261
+    }
+   ],
+   "sha": "4fe4d1e3eec42345f007e0bbed06f0ac1751362d"
+  },
+  "4fed1c5": {
+   "corridas": [],
+   "fecha_git": "2026-11-27T00:56:19-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-27T04:10:35Z",
+     "merged_at": "2026-11-27T06:35:27Z",
+     "number": 212
+    }
+   ],
+   "sha": "4fed1c56bb7e17a58ff187ed68bb6900ad62d3da"
+  },
+  "5002094": {
+   "corridas": [],
+   "fecha_git": "2026-11-26T09:04:13-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-26T13:15:05Z",
+     "merged_at": "2026-11-26T15:53:25Z",
+     "number": 197
+    }
+   ],
+   "sha": "500209495e35ca7b5ec6ee6a03a6f854a275edbf"
+  },
+  "53edc37": {
+   "corridas": [],
+   "fecha_git": "2026-12-11T01:39:39-03:00",
+   "prs": [
+    {
+     "created_at": "2026-12-11T05:04:56Z",
+     "merged_at": "2026-12-11T11:30:10Z",
+     "number": 264
+    }
+   ],
+   "sha": "53edc37283706407aed111bc1c32635b368e3585"
+  },
+  "55a709a": {
+   "corridas": [],
+   "fecha_git": "2026-11-27T01:16:27-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-27T04:27:20Z",
+     "merged_at": "2026-11-27T07:10:49Z",
+     "number": 213
+    }
+   ],
+   "sha": "55a709a0ea7466eeaca8ec5e554ca69ddfcbb508"
+  },
+  "5735b46": {
+   "corridas": [
+    {
+     "created_at": "2026-11-27T10:20:20Z",
+     "event": "pull_request"
+    }
+   ],
+   "fecha_git": "2026-11-27T07:12:45-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-27T10:20:17Z",
+     "merged_at": "2026-11-27T15:11:54Z",
+     "number": 217
+    }
+   ],
+   "sha": "5735b46427a4f9584ea5019f0fe3372f722ef578"
+  },
+  "59b3a26": {
+   "corridas": [],
+   "fecha_git": "2026-11-20T17:33:40-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-20T20:56:48Z",
+     "merged_at": "2026-11-20T21:21:37Z",
+     "number": 91
+    }
+   ],
+   "sha": "59b3a26161d94ee2e98441800f28114504ac2507"
+  },
+  "5cd04f7": {
+   "corridas": [],
+   "fecha_git": "2026-11-29T23:35:03-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-30T02:31:48Z",
+     "merged_at": "2026-12-10T23:49:33Z",
+     "number": 253
+    }
+   ],
+   "sha": "5cd04f743b78c690e2b17ff2e7e31a5fc7523ba9"
+  },
+  "6629dc3": {
+   "corridas": [],
+   "fecha_git": "2026-11-23T14:33:14-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-23T17:33:51Z",
+     "merged_at": "2026-11-24T01:21:55Z",
+     "number": 157
+    }
+   ],
+   "sha": "6629dc36f50c859dbf000b77c0aeef0a13105252"
+  },
+  "74e3975": {
+   "corridas": [],
+   "fecha_git": "2026-11-22T00:25:31-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-22T04:14:31Z",
+     "merged_at": "2026-11-22T05:21:45Z",
+     "number": 106
+    }
+   ],
+   "sha": "74e39757724a87cb7eb6ee38320f727067a6193b"
+  },
+  "761e955": {
+   "corridas": [],
+   "fecha_git": "2026-11-26T04:29:13-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-26T09:32:14Z",
+     "merged_at": "2026-11-26T15:28:38Z",
+     "number": 193
+    }
+   ],
+   "sha": "761e95577870262218f7e8eaae3edd5c2463792e"
+  },
+  "76d9831": {
+   "corridas": [],
+   "fecha_git": "2026-11-20T15:21:13-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-20T19:37:41Z",
+     "merged_at": "2026-11-20T20:26:38Z",
+     "number": 89
+    }
+   ],
+   "sha": "76d983126814bdf8fd2b0d5111ff0ad4d67c4ef4"
+  },
+  "7c618f7": {
+   "corridas": [],
+   "fecha_git": "2026-11-29T23:19:50-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-30T02:20:15Z",
+     "merged_at": "2026-12-11T04:55:23Z",
+     "number": 251
+    }
+   ],
+   "sha": "7c618f7795ec0a54263788880b5429b127944b05"
+  },
+  "82d58c0": {
+   "corridas": [],
+   "fecha_git": "2026-11-26T09:03:54-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-26T13:15:05Z",
+     "merged_at": "2026-11-26T15:53:25Z",
+     "number": 197
+    }
+   ],
+   "sha": "82d58c08cd8e885f5d128f41bfbae841548f0dec"
+  },
+  "8452211": {
+   "corridas": [],
+   "fecha_git": "2026-11-20T15:41:11-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-20T19:03:13Z",
+     "merged_at": "2026-11-20T19:59:22Z",
+     "number": 88
+    }
+   ],
+   "sha": "84522116f6140814b82e123454dce4c2fda926ac"
+  },
+  "857d434": {
+   "corridas": [],
+   "fecha_git": "2026-11-26T03:56:52-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-26T06:57:54Z",
+     "merged_at": "2026-11-26T09:43:49Z",
+     "number": 178
+    }
+   ],
+   "sha": "857d434172b8ccdc1caab01c7dcf44914d1a0eb7"
+  },
+  "88a9168": {
+   "corridas": [],
+   "fecha_git": "2026-11-26T05:08:39-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-26T09:32:14Z",
+     "merged_at": "2026-11-26T15:28:38Z",
+     "number": 193
+    }
+   ],
+   "sha": "88a916857d6d4cf2987762740bc0ae9c19b01d88"
+  },
+  "8f52ff1": {
+   "corridas": [],
+   "fecha_git": "2026-11-21T22:58:34-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-22T02:29:25Z",
+     "merged_at": "2026-11-22T03:56:09Z",
+     "number": 98
+    }
+   ],
+   "sha": "8f52ff12580754fbbe20d02bdba04d254a1f0478"
+  },
+  "94daa66": {
+   "corridas": [],
+   "fecha_git": "2026-12-10T21:01:38-03:00",
+   "prs": [
+    {
+     "created_at": "2026-12-11T05:04:56Z",
+     "merged_at": "2026-12-11T11:30:10Z",
+     "number": 264
+    }
+   ],
+   "sha": "94daa664776c28535ea60b5d5c3aa273e7034672"
+  },
+  "99ed77a": {
+   "corridas": [],
+   "fecha_git": "2026-11-28T13:41:22-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-28T16:44:48Z",
+     "merged_at": "2026-11-28T19:27:59Z",
+     "number": 230
+    }
+   ],
+   "sha": "99ed77a765b0d5457f98ba75f8636a318e946d53"
+  },
+  "a1f1fee": {
+   "corridas": [],
+   "fecha_git": "2026-11-26T08:11:17-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-26T13:15:05Z",
+     "merged_at": "2026-11-26T15:53:25Z",
+     "number": 197
+    }
+   ],
+   "sha": "a1f1feec4c2793796cea360726ee355ce8a82b26"
+  },
+  "a4e2399": {
+   "corridas": [],
+   "fecha_git": "2026-11-27T06:57:04-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-27T10:20:17Z",
+     "merged_at": "2026-11-27T15:11:54Z",
+     "number": 217
+    }
+   ],
+   "sha": "a4e2399b6bbbb13fa1371428b0571bd24c8a3540"
+  },
+  "a663620": {
+   "corridas": [],
+   "fecha_git": "2026-11-20T16:48:50-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-20T20:07:06Z",
+     "merged_at": "2026-11-20T21:40:05Z",
+     "number": 90
+    }
+   ],
+   "sha": "a6636208f6a63c4e06bd6ee9f160ae771b6df790"
+  },
+  "a8bf328": {
+   "corridas": [],
+   "fecha_git": "2026-11-26T08:12:27-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-26T13:15:05Z",
+     "merged_at": "2026-11-26T15:53:25Z",
+     "number": 197
+    }
+   ],
+   "sha": "a8bf328a9e0ac321926cd2fa25e9b495d7092b63"
+  },
+  "ac79956": {
+   "corridas": [],
+   "fecha_git": "2026-11-27T06:31:32-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-27T09:50:28Z",
+     "merged_at": "2026-11-27T10:24:36Z",
+     "number": 216
+    }
+   ],
+   "sha": "ac7995681b932c02ce572d9573d520119f80c9bb"
+  },
+  "b13c00e": {
+   "corridas": [],
+   "fecha_git": "2026-11-29T23:10:56-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-30T02:31:48Z",
+     "merged_at": "2026-12-10T23:49:33Z",
+     "number": 253
+    }
+   ],
+   "sha": "b13c00e4c27840b71464815a042ac02d9a8138af"
+  },
+  "b1479a8": {
+   "corridas": [],
+   "fecha_git": "2026-11-27T06:00:53-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-27T09:50:28Z",
+     "merged_at": "2026-11-27T10:24:36Z",
+     "number": 216
+    }
+   ],
+   "sha": "b1479a81bb2ac5687bac873839ae539edf889981"
+  },
+  "b3e979e": {
+   "corridas": [
+    {
+     "created_at": "2026-11-28T16:44:51Z",
+     "event": "pull_request"
+    }
+   ],
+   "fecha_git": "2026-11-28T13:44:26-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-28T16:44:48Z",
+     "merged_at": "2026-11-28T19:27:59Z",
+     "number": 230
+    }
+   ],
+   "sha": "b3e979e27a3d859b0698261b03bcae9242e1d90b"
+  },
+  "b582559": {
+   "corridas": [],
+   "fecha_git": "2026-11-20T15:54:08-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-20T19:37:41Z",
+     "merged_at": "2026-11-20T20:26:38Z",
+     "number": 89
+    }
+   ],
+   "sha": "b582559b5d41fa160908873d1f372b8aef657516"
+  },
+  "b80eaf8": {
+   "corridas": [],
+   "fecha_git": "2026-11-26T03:56:48-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-26T09:32:14Z",
+     "merged_at": "2026-11-26T15:28:38Z",
+     "number": 193
+    }
+   ],
+   "sha": "b80eaf804688e33502331152bf76ddd277ada1ed"
+  },
+  "b8f718f": {
+   "corridas": [],
+   "fecha_git": "2026-11-20T17:53:38-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-20T21:05:45Z",
+     "merged_at": "2026-11-20T22:18:14Z",
+     "number": 92
+    }
+   ],
+   "sha": "b8f718f964027b7e2e3e29a0f6d32d736e50be6e"
+  },
+  "b95331d": {
+   "corridas": [],
+   "fecha_git": "2026-11-22T00:35:10-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-22T04:14:31Z",
+     "merged_at": "2026-11-22T05:21:45Z",
+     "number": 106
+    }
+   ],
+   "sha": "b95331d40292367958104c9f2134be7632844e1d"
+  },
+  "bddf1e0": {
+   "corridas": [],
+   "fecha_git": "2026-11-20T15:20:50-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-20T19:03:13Z",
+     "merged_at": "2026-11-20T19:59:22Z",
+     "number": 88
+    }
+   ],
+   "sha": "bddf1e077117feb1f21e013fb0379499449f7354"
+  },
+  "c62e359": {
+   "corridas": [],
+   "fecha_git": "2026-11-30T00:53:20-03:00",
+   "prs": [
+    {
+     "created_at": "2026-12-11T00:07:31Z",
+     "merged_at": "2026-12-11T05:56:41Z",
+     "number": 260
+    }
+   ],
+   "sha": "c62e3594770e5c46e57cae0ec1252ef6ad20a3bb"
+  },
+  "c682a63": {
+   "corridas": [],
+   "fecha_git": "2026-11-26T04:09:26-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-26T09:32:14Z",
+     "merged_at": "2026-11-26T15:28:38Z",
+     "number": 193
+    }
+   ],
+   "sha": "c682a63a7fe3e9cfd44c8eb1a9a83296186b2455"
+  },
+  "c71f3a5": {
+   "corridas": [],
+   "fecha_git": "2026-11-20T16:34:24-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-20T20:07:06Z",
+     "merged_at": "2026-11-20T21:40:05Z",
+     "number": 90
+    }
+   ],
+   "sha": "c71f3a50cca61afe0ddba9d3e0ecb1e8c78bb46c"
+  },
+  "cfd9039": {
+   "corridas": [],
+   "fecha_git": "2026-11-22T02:23:00-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-22T07:24:12Z",
+     "merged_at": "2026-11-22T07:33:09Z",
+     "number": 113
+    }
+   ],
+   "sha": "cfd90394ee2f0486fe2f83ea69c6b6cec285d6ea"
+  },
+  "d370e0b": {
+   "corridas": [],
+   "fecha_git": "2026-11-23T13:50:00-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-23T17:33:51Z",
+     "merged_at": "2026-11-24T01:21:55Z",
+     "number": 157
+    }
+   ],
+   "sha": "d370e0bfa492565b414dfe40a7b7ac8f55087929"
+  },
+  "d4a7355": {
+   "corridas": [],
+   "fecha_git": "2026-11-19T06:10:42-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-19T12:33:36Z",
+     "merged_at": "2026-11-19T12:40:54Z",
+     "number": 65
+    }
+   ],
+   "sha": "d4a73555a9cc781f8a93174fccbbd14a3d40e96f"
+  },
+  "d6a6ae8": {
+   "corridas": [
+    {
+     "created_at": "2026-11-19T12:33:40Z",
+     "event": "pull_request"
+    }
+   ],
+   "fecha_git": "2026-11-19T09:29:33-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-19T12:33:36Z",
+     "merged_at": "2026-11-19T12:40:54Z",
+     "number": 65
+    }
+   ],
+   "sha": "d6a6ae889de85bffcbf9869091c0e0413179d207"
+  },
+  "de19052": {
+   "corridas": [],
+   "fecha_git": "2026-11-27T00:37:29-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-27T04:10:35Z",
+     "merged_at": "2026-11-27T06:35:27Z",
+     "number": 212
+    }
+   ],
+   "sha": "de19052ce51a2eb714585319f1eaf4e6239ae8ca"
+  },
+  "df3a7d6": {
+   "corridas": [],
+   "fecha_git": "2026-11-22T00:53:27-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-22T04:14:31Z",
+     "merged_at": "2026-11-22T05:21:45Z",
+     "number": 106
+    }
+   ],
+   "sha": "df3a7d6999338130ec9cb38c082d70789f5086f4"
+  },
+  "e0d4007": {
+   "corridas": [
+    {
+     "created_at": "2026-11-20T20:56:53Z",
+     "event": "pull_request"
+    }
+   ],
+   "fecha_git": "2026-11-20T17:56:28-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-20T20:56:48Z",
+     "merged_at": "2026-11-20T21:21:37Z",
+     "number": 91
+    }
+   ],
+   "sha": "e0d40074dc94421c81b2d2e530f707e3354439b8"
+  },
+  "e19a93f": {
+   "corridas": [],
+   "fecha_git": "2026-11-21T23:09:10-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-22T02:29:25Z",
+     "merged_at": "2026-11-22T03:56:09Z",
+     "number": 98
+    }
+   ],
+   "sha": "e19a93fd995c1b672b9785f800463f1cbfb09339"
+  },
+  "e5aa13d": {
+   "corridas": [],
+   "fecha_git": "2026-11-26T04:04:30-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-26T09:32:14Z",
+     "merged_at": "2026-11-26T15:28:38Z",
+     "number": 193
+    }
+   ],
+   "sha": "e5aa13d29c5c093c5637845bfc227fccfc9be8d5"
+  },
+  "e5e01c9": {
+   "corridas": [],
+   "fecha_git": "2026-11-22T02:29:47-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-22T07:24:12Z",
+     "merged_at": "2026-11-22T07:33:09Z",
+     "number": 113
+    }
+   ],
+   "sha": "e5e01c900e7c7145941ec4a08dee0a1a7af4dd41"
+  },
+  "eb1c51b": {
+   "corridas": [
+    {
+     "created_at": "2026-11-26T08:49:00Z",
+     "event": "pull_request"
+    }
+   ],
+   "fecha_git": "2026-11-26T05:48:52-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-26T09:32:14Z",
+     "merged_at": "2026-11-26T15:28:38Z",
+     "number": 193
+    }
+   ],
+   "sha": "eb1c51b0d4107d6a34febd04d77475bb1ee0fdd7"
+  },
+  "f1b1e08": {
+   "corridas": [],
+   "fecha_git": "2026-11-26T09:05:16-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-26T13:15:05Z",
+     "merged_at": "2026-11-26T15:53:25Z",
+     "number": 197
+    }
+   ],
+   "sha": "f1b1e08e4c9a70b63a69bf0bdba96ca0fe166160"
+  },
+  "f29014a": {
+   "corridas": [],
+   "fecha_git": "2026-11-26T03:29:46-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-26T06:31:27Z",
+     "merged_at": "2026-11-26T06:48:40Z",
+     "number": 177
+    }
+   ],
+   "sha": "f29014afb8fca9dd28caa98fccc5064c2cde151b"
+  },
+  "f3357c0": {
+   "corridas": [],
+   "fecha_git": "2026-11-26T08:15:59-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-26T13:15:05Z",
+     "merged_at": "2026-11-26T15:53:25Z",
+     "number": 197
+    }
+   ],
+   "sha": "f3357c0473de643a10e7f23a7ccbd738dd0aa086"
+  },
+  "f43f08b": {
+   "corridas": [],
+   "fecha_git": "2026-11-26T05:52:41-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-26T09:32:14Z",
+     "merged_at": "2026-11-26T15:28:38Z",
+     "number": 193
+    }
+   ],
+   "sha": "f43f08b04d524ea701b95d1862eafdff327ef9f4"
+  },
+  "f72c10c": {
+   "corridas": [
+    {
+     "created_at": "2026-11-26T07:18:10Z",
+     "event": "pull_request"
+    }
+   ],
+   "fecha_git": "2026-11-26T04:18:02-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-26T06:57:54Z",
+     "merged_at": "2026-11-26T09:43:49Z",
+     "number": 178
+    }
+   ],
+   "sha": "f72c10c8c1536509d1d3eb83bd265a9f9a0163d6"
+  },
+  "fe27468": {
+   "corridas": [],
+   "fecha_git": "2026-11-26T05:20:30-03:00",
+   "prs": [
+    {
+     "created_at": "2026-11-26T09:32:14Z",
+     "merged_at": "2026-11-26T15:28:38Z",
+     "number": 193
+    }
+   ],
+   "sha": "fe27468587767c02aa37b5142ea518757ad014b1"
+  }
+ },
+ "repo": "GabrielRuizVarela/vaca-muerta-data",
+ "repo_creado": "2026-11-15T04:04:05Z"
+}

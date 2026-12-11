@@ -21,6 +21,8 @@ Wiki generado desde el warehouse de producción no convencional y fracturas (Sec
 - Diseño causal (diferencias en diferencias escalonadas con controles aún no tratados; el corte de agua como canal físico, con placebo de cierre): [causal.md](hallazgos/causal.md).
 - Debajo del corte de agua: si entra agua o sale petróleo, con el mismo diseño y la regla fijada antes: [causal_profundo.md](hallazgos/causal_profundo.md).
 - Golpes repetidos (R1): el efecto de un golpe posterior de un padre ya golpeado, con la regla fijada antes de calcular: [golpes_repetidos.md](hallazgos/golpes_repetidos.md).
+- Cambio de extracción alrededor del golpe (X1): D2 sin los padres cuyo sistema de extracción cambia en esos meses, con la regla fijada antes de calcular: [extraccion_golpe.md](hallazgos/extraccion_golpe.md).
+- Instalaciones compartidas (X2): D2 separado por si los hijos son del mismo operador que el padre, con la regla fijada antes de calcular: [confusor_instalaciones.md](hallazgos/confusor_instalaciones.md).
 - El padre en la ventana de gas (padres gasíferos, el gas como resultado y el GOR de los padres petrolíferos): [gas.md](hallazgos/gas.md).
 - Comparación con la literatura (las cifras de este trabajo al lado de las publicadas): [literatura.md](hallazgos/literatura.md).
 - Límites y robustez en detalle (lo que el dato público no deja afirmar, con cada cifra verificada): [limites.md](hallazgos/limites.md).

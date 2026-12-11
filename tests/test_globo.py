@@ -12,16 +12,16 @@ import numpy as np
 import pytest
 
 from pipeline import fuentes_mundo, globo
-from pipeline.cuencas import COLORADO, WYOMING
+from pipeline.cuencas import BC, COLORADO, WYOMING
 from pipeline.ingest import DATA, ROOT
 
 SITE = ROOT / "site" / "globo.html"
 README = ROOT / "README.md"
 NODE = shutil.which("node")
 WAREHOUSES = {"vm": DATA / "warehouse.duckdb", "colorado": DATA / "colorado" / "warehouse.duckdb",
-              "wyoming": DATA / "wyoming" / "warehouse.duckdb"}
+              "wyoming": DATA / "wyoming" / "warehouse.duckdb", "bc": DATA / "bc" / "warehouse.duckdb"}
 
-needs_wh = pytest.mark.skipif(not all(p.exists() for p in WAREHOUSES.values()), reason="faltan los warehouses de las tres cuencas")
+needs_wh = pytest.mark.skipif(not all(p.exists() for p in WAREHOUSES.values()), reason="faltan los warehouses de las cuatro cuencas")
 needs_site = pytest.mark.skipif(not SITE.exists(), reason="site/globo.html no esta generado")
 needs_node = pytest.mark.skipif(NODE is None, reason="node no esta instalado")
 needs_geo = pytest.mark.skipif(not globo.GEOMETRIA.exists(), reason="falta data/globo_geometria.json")
@@ -84,7 +84,7 @@ def test_las_jurisdicciones_siguen_la_auditoria_y_colorado_va_aparte():
     co = jur[-1]
     assert (co["id"], co["auditada"], co["medida"], co["nivel"]) == ("us_co", False, "colorado", "medida_sin_auditar")
     assert co["rotulo"] == globo.ROTULO_COLORADO
-    assert {j["medida"] for j in jur if j["medida"]} == {"vaca_muerta", "colorado", "wyoming"}
+    assert {j["medida"] for j in jur if j["medida"]} == {"vaca_muerta", "colorado", "wyoming", "bc"}
 
 
 def _mini():
@@ -95,8 +95,10 @@ def _mini():
          "veredicto": {"brecha_mes1": -0.229264, "brecha_mes1_descontada": -0.192115}},
         {"id": "colorado", "tipo": "replica", "M": {"meta": {"mes_datos": "2024-12"}}, "veredicto": v()},
         {"id": "wyoming", "tipo": "replica", "M": {"meta": {"mes_datos": "2026-09"}},
-         "veredicto": v(brecha=-0.0252, ic_bajo_bloque=-0.0551, ic_alto_bloque=0.0221, se_replica=False)}],
-        "lectura": {"replican": 1, "de": 2}}
+         "veredicto": v(brecha=-0.0252, ic_bajo_bloque=-0.0551, ic_alto_bloque=0.0221, se_replica=False)},
+        {"id": "bc", "tipo": "replica", "M": {"meta": {"mes_datos": "2026-09"}, "repeticion": False},
+         "veredicto": v(brecha=-0.141659, ic_bajo_bloque=-0.201252, ic_alto_bloque=-0.072584)}],
+        "lectura": {"replican": 2, "de": 3}}
 
 
 def test_textos_da_las_cifras_en_castellano_y_cubre_todos_los_marcadores():
@@ -104,7 +106,8 @@ def test_textos_da_las_cifras_en_castellano_y_cubre_todos_los_marcadores():
     assert (t["vm_rango_bajo"], t["vm_rango_alto"]) == ("19", "23")
     assert (t["co_brecha"], t["co_ic_bajo"], t["co_ic_alto"]) == ("-19,9", "-27,5", "-14,8")
     assert (t["wy_brecha"], t["wy_ic_bajo"], t["wy_ic_alto"]) == ("-2,5", "-5,5", "2,2")
-    assert (t["replican"], t["de"]) == ("1", "2")
+    assert (t["bc_brecha"], t["bc_ic_bajo"], t["bc_ic_alto"], t["bc_lectura"]) == ("-14,2", "-20,1", "-7,3", "se replica")
+    assert (t["replican"], t["de"]) == ("2", "3")
     assert (t["co_lectura"], t["co_replica"], t["wy_lectura"], t["wy_replica"]) == ("se replica", "1", "no se replica", "0")
     assert (t["wy_cero"], t["wy_cero_n"]) == ("el intervalo incluye el cero", "1")
     assert (t["mes_vm"], t["mes_co"], t["mes_wy"]) == ("2026-09", "2024-12", "2026-09")
@@ -196,10 +199,17 @@ def data(payloads):
 @needs_wh
 @needs_geo
 def test_las_tres_cuencas_y_su_contrato(data):
-    assert [c["id"] for c in data["cuencas"]] == ["vaca_muerta", "colorado", "wyoming"]
-    assert data["lectura"] == {"replican": 1, "de": 2}
+    assert [c["id"] for c in data["cuencas"]] == ["vaca_muerta", "colorado", "wyoming", "bc"]
+    assert data["lectura"] == {"replican": 2, "de": 3}
     for c in data["cuencas"]:
         M = c["M"]
+        if M.get("repeticion") is False:
+            # BCER no deja redistribuir: ni pozos, ni caudales, ni eventos; solo contorno, centro, curva y veredicto.
+            assert c["id"] == "bc" and set(M) == {"meta", "contorno", "curva", "repeticion"}
+            assert M["contorno"][0] == M["contorno"][-1] and len(M["contorno"]) >= 4
+            i1 = 1 - M["meta"]["k_min"]
+            assert M["curva"]["cercano"][i1] - M["curva"]["control"][i1] == pytest.approx(c["veredicto"]["brecha"], abs=1.5e-4)
+            continue
         meta = M["meta"]
         nm, ancho = len(meta["meses"]), meta["k_max"] - meta["k_min"] + 1
         n = len(M["pozos"]["id"])
@@ -218,6 +228,8 @@ def test_las_tres_cuencas_y_su_contrato(data):
 def test_el_indice_embebido_reproduce_las_medianas_publicadas(data):
     for c in data["cuencas"]:
         M = c["M"]
+        if M.get("repeticion") is False:
+            continue
         ancho = M["meta"]["k_max"] - M["meta"]["k_min"] + 1
         indice = decodificar(M["eventos"]["indice"], "<u2").reshape(-1, ancho)
         flags = decodificar(M["eventos"]["flags"], "<u1")
@@ -231,7 +243,7 @@ def test_el_indice_embebido_reproduce_las_medianas_publicadas(data):
 @needs_geo
 def test_el_veredicto_es_el_del_mart_y_no_un_numero_pegado(data):
     por = {c["id"]: c["veredicto"] for c in data["cuencas"]}
-    for cuenca in (COLORADO, WYOMING):
+    for cuenca in (COLORADO, WYOMING, BC):
         con = duckdb.connect(str(WAREHOUSES[cuenca.id]), read_only=True)
         try:
             fila = con.execute(f"select brecha, ic_bajo_bloque, ic_alto_bloque, n_cercanos, n_controles, se_replica "
@@ -289,7 +301,7 @@ def test_la_pagina_generada_trae_las_27_auditadas_y_a_colorado_aparte():
     assert [j for j in d["jur"] if not j["auditada"]] == [j for j in d["jur"] if j["id"] == "us_co"]
     assert set(d["niveles"]) >= {"por_pozo_con_fractura", "nada_publico", "no_verificado", "medida_sin_auditar"}
     assert {j["nivel"] for j in d["jur"]} <= set(d["niveles"])
-    assert d["lectura"]["de"] == 2
+    assert d["lectura"] == {"replican": 2, "de": 3}
 
 
 def test_la_ficha_de_colorado_no_dice_que_esta_oscuro_y_cambiar_de_cuenca_se_puede_cancelar():
@@ -312,3 +324,10 @@ def test_h_no_recorta_en_silencio_lo_que_no_entra_en_16_bits():
 def test_la_inversa_del_globo_normaliza_la_longitud_aunque_se_gire_mas_de_una_vuelta():
     app = _script(globo.TEMPLATE.read_text(encoding="utf-8"), "globo-app")
     assert "((((lon / RAD) % 360) + 540) % 360) - 180" in app and "(lon / RAD + 540) % 360" not in app
+
+
+def test_la_ficha_de_bc_explica_la_decision_antes_del_motivo_de_la_auditoria():
+    bc = next(j for j in globo.jurisdicciones() if j["id"] == "ca_bc")
+    assert bc["medida"] and not bc["entra"]
+    assert bc["motivo"].startswith(globo.LEAD_MEDIDA_POR_DECISION)
+    assert bc["motivo"].index("D161") < bc["motivo"].index("Falla")

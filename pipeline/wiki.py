@@ -756,6 +756,10 @@ def build_wiki(con, manifest, out_dir) -> dict:
         L.append("- Debajo del corte de agua: si entra agua o sale petróleo, con el mismo diseño y la regla fijada antes: [causal_profundo.md](hallazgos/causal_profundo.md).")
     if con.execute("select count(*) from information_schema.tables where table_name = 'mart_golpes_repetidos_veredicto'").fetchall()[0][0] > 0:
         L.append("- Golpes repetidos (R1): el efecto de un golpe posterior de un padre ya golpeado, con la regla fijada antes de calcular: [golpes_repetidos.md](hallazgos/golpes_repetidos.md).")
+    if con.execute("select count(*) from information_schema.tables where table_name = 'mart_extraccion_golpe_veredicto'").fetchall()[0][0] > 0:
+        L.append("- Cambio de extracción alrededor del golpe (X1): D2 sin los padres cuyo sistema de extracción cambia en esos meses, con la regla fijada antes de calcular: [extraccion_golpe.md](hallazgos/extraccion_golpe.md).")
+    if con.execute("select count(*) from information_schema.tables where table_name = 'mart_confusor_instalaciones_veredicto'").fetchall()[0][0] > 0:
+        L.append("- Instalaciones compartidas (X2): D2 separado por si los hijos son del mismo operador que el padre, con la regla fijada antes de calcular: [confusor_instalaciones.md](hallazgos/confusor_instalaciones.md).")
     if hay_gas:
         L.append("- El padre en la ventana de gas (padres gasíferos, el gas como resultado y el GOR de los padres petrolíferos): [gas.md](hallazgos/gas.md).")
     if (out_dir / "hallazgos" / "literatura.md").exists():

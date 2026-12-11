@@ -81,13 +81,15 @@ def test_recontar_imprime_la_cuenta_del_encabezado():
     en_el_encabezado = re.search(
         rne.ENCABEZADO_CUENTA, ARCHIVO.read_text(encoding="utf-8")
     )
-    assert nums == tuple(int(g) for g in en_el_encabezado.groups()) == (48, 38, 10)
+    assert nums == tuple(int(g) for g in en_el_encabezado.groups()) == (55, 45, 10)
 
 
 def test_insertar_pone_la_entrada_en_su_lugar_y_no_toca_el_resto():
     texto = ARCHIVO.read_text(encoding="utf-8")
     pre, entradas, cola = rne.partir(texto)
-    medio = len(entradas) // 2
+    fechas = [rne.fecha_de(e) for e in entradas]
+    # la del medio o la siguiente con fecha unica: con dos entradas del mismo minuto el orden entre ellas no se decide
+    medio = next(i for i in range(len(entradas) // 2, len(entradas)) if fechas.count(fechas[i]) == 1)
     quitada = entradas[medio]
     sin = pre + "".join(entradas[:medio] + entradas[medio + 1 :]) + cola
     vuelta = rne.insertar(sin, rne.fecha_de(quitada), quitada.rstrip("\n") + "\n")

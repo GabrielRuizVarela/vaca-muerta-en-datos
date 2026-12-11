@@ -48,10 +48,11 @@ ALFA = 0.05
 POTENCIA = 0.80
 OPERADOR = "YPF"
 TOLERANCIA_CONTROL = 1e-6
-COMMIT_REGLA = "pendiente"  # se completa en el commit del calculo con el SHA de este commit
+COMMIT_REGLA = "c62e359"  # el commit que fijo la regla
 PAGINA = Path("wiki/hallazgos/potencia_operadores.md")
-COLS = ["operador", "n_tratados", "n_controles", "est", "ic_bajo", "ic_alto", "se_boot", "mde_80", "att_d2",
-        "potencia_d2", "veredicto"]
+COLS = [("operador", "varchar"), ("n_tratados", "integer"), ("n_controles", "integer"), ("est", "double"),
+        ("ic_bajo", "double"), ("ic_alto", "double"), ("se_boot", "double"), ("mde_80", "double"), ("att_d2", "double"),
+        ("potencia_d2", "double"), ("veredicto", "varchar")]
 
 
 def _z(p: float) -> float:
@@ -137,7 +138,8 @@ def pagina(f: tuple) -> str:
          f"| sin {op} | {n_t} | {n_c} | {_d(est)} | {_d(bajo)} a {_d(alto)} | {_d(se)} | {_d(m)} | {_d(d2)} | {_d(100 * pot, 0)}% |",
          "", "## Qué no prueba", "",
          "- El MDE supone un estimador cerca de normal; el bootstrap por bloques puede ser asimétrico, como su IC percentil.",
-         "- Es una lectura de potencia sobre un solo corte, después de conocer su IC, no una prueba nueva.", ""]
+         "- Es una lectura de potencia sobre un solo corte, después de conocer su IC, no una prueba nueva.",
+         "- El margen entre el MDE y D2 es chico: un efecto bastante menor que el de la cuenca no se habría visto.", ""]
     return "\n".join(L)
 
 

@@ -110,7 +110,37 @@ WYOMING = Cuenca(
     ),
 )
 
-CUENCAS: dict[str, Cuenca] = {c.id: c for c in (COLORADO, WYOMING)}
+BC = Cuenca(
+    id="bc",
+    nombre="Columbia Británica",
+    titulo="Replicación en Columbia Británica (Montney, BCER)",
+    pagina=ROOT / "wiki" / "hallazgos" / "replicacion_bc.md",
+    pagina_datos="../../docs/bc-montney-fuentes.md",
+    modulo="pipeline/bc",
+    ordinal="una cuarta cuenca",
+    regla_fijada=("en el commit b13c00e (público e6cac0f), con la enmienda del hijo en 5cd04f7 (público 30bf7c1), antes de calcular "
+                  "ninguna cifra de Columbia Británica"),
+    de_el="de Columbia Británica",
+    filtros="de `pipeline/bc/__init__.py` (los de Colorado)",
+    rotulo_hijos="Hijos (regla fijada de Columbia Británica)",
+    nota_regla=(" El índice es el del líquido de hidrocarburo de los padres (petróleo más condensado, en m³), como dice la regla: Montney "
+                "es una cuenca de gas y condensado. El corte con el gas que la regla pide al lado, sin veredicto, está al final de la "
+                "página."),
+    no_puede=(
+        "Es una cuenca de gas y condensado: el índice que lee la regla es el del líquido (petróleo más condensado) de los padres, no el "
+        "del gas, que es el producto principal. El corte con el gas va al lado, sin veredicto; la regla no decía si su padre se "
+        "filtra por el primer líquido o por el primer gas, y la lectura (el gas en todo el filtro) se eligió después del veredicto "
+        "de líquido y antes de calcular el gas.",
+        "La fecha del hijo es la de la primera etapa del resumen de fracturas de BCER; un refrac no es un hijo nuevo.",
+        "Las ramas son largas: la distancia entre ubicaciones de superficie no es la del tramo fracturado.",
+        "La convención de reporte difiere: una fila por terminación, pool y mes, que se suman por pozo y mes; los días son el máximo "
+        "entre filas.",
+        "Los datos crudos de BCER no se redistribuyen (términos del regulador): solo se publican cifras derivadas.",
+        "Es una huella medida contra un control, sin ajuste por comparaciones múltiples; no se afirma causalidad.",
+    ),
+)
+
+CUENCAS: dict[str, Cuenca] = {c.id: c for c in (COLORADO, WYOMING, BC)}
 
 
 def cuenca(id_: str) -> Cuenca:

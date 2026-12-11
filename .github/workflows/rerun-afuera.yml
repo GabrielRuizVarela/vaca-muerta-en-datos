@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       cuencas:
-        description: "Tambien Wyoming y Colorado (run_all --with-colorado)"
+        description: "Tambien Wyoming, Colorado y la ingesta de BC Montney (run_all --with-colorado)"
         type: boolean
         default: false
 

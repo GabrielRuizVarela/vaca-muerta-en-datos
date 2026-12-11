@@ -53,6 +53,8 @@ PLANES_NO_PUBLICADOS = (
 )
 # Archivos internos que la copia pública nunca lleva (regla 6 de AGENTS.md), además de lo que quita publicar_sitio.sh.
 INTERNOS = ("AGENTS.md", "REVIEW.md", "docs/orquestacion")
+# Se publica, pero copia los commits de este archivo (caché de scripts/reglas_ci_fechas.py): no es una cita aparte.
+ESPEJOS = ("data/reglas_ci_fechas.json",)
 ENTRADA = re.compile(r"(?m)^(?=## `[0-9a-f]{7}` · )")
 SECCION_USO = "## Cómo agregar una entrada"
 ENCABEZADO_CUENTA = re.compile(
@@ -274,6 +276,7 @@ def citados_fuera(shas: list[str], archivo: str, raiz: Path = RAIZ) -> set[str]:
         no_publicados_de_script(raiz)
         | no_publicados_de_lista(raiz)
         | set(INTERNOS)
+        | set(ESPEJOS)
         | {archivo}
     )
     rutas = [
@@ -334,6 +337,24 @@ def insertar(texto: str, fecha: str, entrada: str) -> str:
     return pre + "\n".join(items) + ("\n" + cola if cola else "")
 
 
+def con_registro_externo(texto: str, raiz: Path = RAIZ) -> str:
+    """Rearma, si el archivo la tiene, la tabla de scripts/reglas_ci_fechas.py con su caché (sin red).
+
+    Así una regla nueva entra en la tabla como pendiente en el mismo paso que la inserta, y la tabla nunca queda
+    atrasada respecto del documento.
+    """
+    import importlib.util
+    import json
+
+    spec = importlib.util.spec_from_file_location("reglas_ci_fechas", raiz / "scripts" / "reglas_ci_fechas.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    ruta = raiz / m.CACHE
+    if m.INICIO not in texto or not ruta.exists():
+        return texto
+    return m.reescribir(texto, json.loads(ruta.read_text(encoding="utf-8")))
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -362,7 +383,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.recontar:
         texto = ruta.read_text(encoding="utf-8")
         if a.escribir:
-            texto = reescribir_cuenta(texto, a.archivo)
+            texto = con_registro_externo(reescribir_cuenta(texto, a.archivo))
             ruta.write_text(texto, encoding="utf-8")
         print(frase_cuenta(*cuenta(texto, a.archivo)))
         return 0
@@ -378,7 +399,7 @@ def main(argv: list[str] | None = None) -> int:
     texto = ruta.read_text(encoding="utf-8")
     for fecha, entrada in nuevas:
         texto = insertar(texto, fecha, entrada)
-    texto = reescribir_cuenta(texto, a.archivo)
+    texto = con_registro_externo(reescribir_cuenta(texto, a.archivo))
     ruta.write_text(texto, encoding="utf-8")
     print(frase_cuenta(*cuenta(texto, a.archivo)))
     return 0

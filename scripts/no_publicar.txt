@@ -26,3 +26,6 @@ docs/orquestacion/
 # Agent rules (not under docs/; only the public-copy script removes them)
 REVIEW.md
 AGENTS.md
+
+# BC (BCER) raw files: the terms forbid redistribution without permission (D161 b); only derived figures are published
+data/bc/

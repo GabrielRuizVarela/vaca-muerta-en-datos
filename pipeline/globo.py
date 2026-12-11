@@ -4,7 +4,8 @@
 
 No mide nada nuevo. El color de una jurisdiccion es el nivel que dice la auditoria de fuentes (`data/fuentes_mundo.json`,
 `pipeline/fuentes_mundo.py`): un pais oscuro quiere decir "no publica por pozo" (o "no se pudo verificar"), nunca "no produce". Las tres
-cuencas medidas (Vaca Muerta, Colorado, Wyoming) abren la repeticion con el motor de `pipeline/mundo_template.html`, que se copia
+cuencas medidas (Vaca Muerta, Colorado, Wyoming) abren la repeticion; Columbia Britanica no (los terminos de BCER no dejan redistribuir
+sus archivos): va con el contorno de sus pozos y sus cifras derivadas. Las tres primeras se abren con el motor de `pipeline/mundo_template.html`, que se copia
 tal cual en la pagina (`<script id="motor">` y `<script id="nucleo">`): este modulo no tiene un motor propio. El veredicto de cada
 cuenca sale de sus marts (`mart_bloques` y `mart_decision_*` en Vaca Muerta, `mart_replicacion_<cuenca>` en las otras dos), no de numeros
 pegados, y la pagina verifica al abrir que las medianas que recalcula de los eventos embebidos dan la brecha publicada.
@@ -17,7 +18,7 @@ Contrato de datos (lo lee `pipeline/globo_template.html`; todo arreglo tipado es
 - niveles:   {nivel: rotulo} de `fuentes_mundo.NIVELES`.
 - jur:       una por registro de la auditoria, mas Colorado: {id, pais, nombre, organismo, nivel, rotulo, entra, geo: ["pais", A3] |
              ["unidad", clave] | null, motivo, fecha_verificada, medida (id de la cuenca medida o null), auditada}.
-- cuencas:   las tres medidas: {id, nombre, jur, centro: [lon, lat], tipo ("caso" | "replica"), veredicto, M}. `veredicto` trae las cifras
+- cuencas:   las cuatro medidas (Columbia Británica sin repetición: M = {meta, contorno, curva, repeticion: false}): {id, nombre, jur, centro: [lon, lat], tipo ("caso" | "replica"), veredicto, M}. `veredicto` trae las cifras
              de los marts (brecha, IC por bloques de 5 km, n); `M` es el contrato de `pipeline/mundo.py` reducido a lo que el motor lee:
              meta {meses, k_min, k_max, escala_caudal, sin_fila, escala_indice, sin_indice, bbl_m3, operadores, hash_datos, mes_datos},
              pozos {id, sigla, op, lon, lat, mes0, frac, md, rama} (md y rama van en null salvo en Vaca Muerta con el archivo crudo:
@@ -47,7 +48,7 @@ import duckdb
 import numpy as np
 
 from pipeline import fuentes_mundo, mundo, placebo, replicacion
-from pipeline.cuencas import COLORADO, WYOMING, Cuenca
+from pipeline.cuencas import BC, COLORADO, WYOMING, Cuenca
 from pipeline.ingest import DATA, ROOT
 from pipeline.replay import BBL_PER_M3, month_key
 from pipeline.sistema import sistema_css
@@ -81,7 +82,12 @@ MEDIDAS = {
     "vaca_muerta": ("ar", ("pais", "ARG"), "Vaca Muerta (Argentina)"),
     "colorado": (None, ("unidad", "US-CO"), "Colorado (cuenca DJ)"),
     "wyoming": ("us_wy", ("unidad", "US-WY"), "Wyoming"),
+    "bc": ("ca_bc", ("unidad", "CA-BC"), "Columbia Británica (Montney)"),
 }
+# Cuencas sin repeticion: los terminos de BCER no dejan redistribuir sus archivos, y la serie mensual de cada pozo es casi el
+# archivo crudo. En el globo van solo cifras derivadas: el contorno de sus pozos (envolvente convexa, dos decimales), su centro,
+# las medianas del indice por mes y el veredicto del mart.
+SIN_REPETICION = {"bc"}
 ROTULO_COLORADO = "medida, sin registro en la auditoría"
 
 
@@ -114,7 +120,7 @@ def mediana_indices(indice: np.ndarray, flags: np.ndarray, control: bool, k: int
     return float(np.median(col[sel])) / ESCALA_INDICE if sel.any() else None
 
 
-# ------------------------------------------------------------------ las tres cuencas medidas
+# ------------------------------------------------------------------ las cuatro cuencas medidas
 
 def _meses(m0: int, m1: int) -> list[date]:
     """Meses (indices desde 2000-01, los de placebo) m0..m1 como fechas."""
@@ -122,7 +128,7 @@ def _meses(m0: int, m1: int) -> list[date]:
 
 
 def muestra_cuenca(cuenca: Cuenca) -> dict:
-    """La cuenca (Colorado o Wyoming) en el contrato del mundo, reducida a los pozos de sus eventos; falla si no da las del mart."""
+    """La cuenca (Colorado, Wyoming o Columbia Británica) en el contrato del mundo, reducida a los pozos de sus eventos; falla si no da las del mart."""
     if not cuenca.db.exists():
         raise SystemExit(f"globo: falta el almacén de {cuenca.nombre} ({cuenca.db}); la página de esa cuenca no se arma y no se rellena")
     con = duckdb.connect(str(cuenca.db), read_only=True)
@@ -219,8 +225,39 @@ def muestra_cuenca(cuenca: Cuenca) -> dict:
     }
 
 
+def envolvente(lon: list[float], lat: list[float]) -> list[list[float]]:
+    """Envolvente convexa (cadena monotona) de los pozos, en grados con un decimal (ninguna esquina señala un pozo solo), cerrada."""
+    pts = sorted({(round(x, 1), round(y, 1)) for x, y in zip(lon, lat)})
+    if len(pts) < 3:
+        raise ValueError("globo: menos de 3 ubicaciones distintas, no hay contorno")
+
+    def giro(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    abajo, arriba = [], []
+    for p in pts:
+        while len(abajo) >= 2 and giro(abajo[-2], abajo[-1], p) <= 0:
+            abajo.pop()
+        abajo.append(p)
+    for p in reversed(pts):
+        while len(arriba) >= 2 and giro(arriba[-2], arriba[-1], p) <= 0:
+            arriba.pop()
+        arriba.append(p)
+    anillo = abajo[:-1] + arriba[:-1]
+    return [list(p) for p in anillo + anillo[:1]]
+
+
+def resumen_cuenca(cuenca: Cuenca) -> dict:
+    """Una cuenca sin repeticion: el mismo control contra el mart que muestra_cuenca, pero sale solo lo derivado."""
+    m = muestra_cuenca(cuenca)
+    P = m["pozos"]
+    meta = {"n_pozos": m["meta"]["n_pozos"], "n_eventos": m["meta"]["n_eventos"], "hash_datos": m["meta"]["hash_datos"],
+            "mes_datos": m["meta"]["mes_datos"], "k_min": K_MIN, "k_max": K_MAX}
+    return {"meta": meta, "contorno": envolvente(P["lon"], P["lat"]), "curva": m["curva"], "veredicto": m["veredicto"],
+            "centro": m["centro"], "repeticion": False}
+
+
 def veredicto_mart(con, cuenca: Cuenca) -> dict:
-    """Cifras del veredicto de Colorado o Wyoming tal como las publica su mart (en indice, no en puntos)."""
+    """Cifras del veredicto de una réplica tal como las publica su mart (en indice, no en puntos)."""
     cols = ["n_cercanos", "n_controles", "indice_cercano", "indice_control", "brecha", "ic_bajo_bloque", "ic_alto_bloque",
             "brecha_previa_limpia", "valor", "se_replica"]
     fila = con.execute(f"select {', '.join(cols)} from {cuenca.tabla_veredicto} where k = 1").fetchone()
@@ -262,6 +299,11 @@ def muestra_vaca_muerta() -> dict:
 
 # ------------------------------------------------------------------ jurisdicciones y lectura conjunta
 
+LEAD_MEDIDA_POR_DECISION = (
+    "Auditada como no elegible con la regla general; entró al estudio por la decisión D161 con su propia auditoría "
+    "(docs/bc-montney-fuentes.md), que trata el condensado como líquido y publica solo cifras derivadas. Auditoría general: ")
+
+
 def jurisdicciones() -> list[dict]:
     """Una por registro de la auditoria, en el orden de la auditoria, y Colorado (medido, sin registro) al final."""
     regs = fuentes_mundo.cargar()
@@ -271,9 +313,12 @@ def jurisdicciones() -> list[dict]:
     medida_de = {jur: cid for cid, (jur, _g, _n) in MEDIDAS.items() if jur}
     out = []
     for r in regs:
+        motivo = r["motivo"]
+        if r["id"] in medida_de and not r["entra_al_estudio"]:
+            motivo = LEAD_MEDIDA_POR_DECISION + motivo
         out.append({"id": r["id"], "pais": r["pais"], "nombre": r["jurisdiccion"], "organismo": r["organismo"], "nivel": r["nivel"],
                     "rotulo": fuentes_mundo.NIVELES[r["nivel"]], "entra": bool(r["entra_al_estudio"]),
-                    "geo": list(GEO[r["id"]]) if GEO[r["id"]] else None, "motivo": r["motivo"],
+                    "geo": list(GEO[r["id"]]) if GEO[r["id"]] else None, "motivo": motivo,
                     "fecha_verificada": r["fecha_verificada"], "medida": medida_de.get(r["id"]), "auditada": True})
     out.append({"id": "us_co", "pais": "Estados Unidos", "nombre": "Colorado", "organismo": "COGCC y FracFocus", "nivel": "medida_sin_auditar",
                 "rotulo": ROTULO_COLORADO, "entra": True, "geo": ["unidad", "US-CO"],
@@ -286,7 +331,8 @@ def jurisdicciones() -> list[dict]:
 def collect() -> dict:
     cuencas = []
     for cid, (jur, geo, nombre) in MEDIDAS.items():
-        m = muestra_vaca_muerta() if cid == "vaca_muerta" else muestra_cuenca(COLORADO if cid == "colorado" else WYOMING)
+        cu = {"colorado": COLORADO, "wyoming": WYOMING, "bc": BC}.get(cid)
+        m = muestra_vaca_muerta() if cid == "vaca_muerta" else resumen_cuenca(cu) if cid in SIN_REPETICION else muestra_cuenca(cu)
         cuencas.append({"id": cid, "nombre": nombre, "jur": jur or "us_co", "geo": list(geo), "centro": m.pop("centro"),
                         "tipo": "caso" if cid == "vaca_muerta" else "replica", "veredicto": m.pop("veredicto"), "M": m})
     geom = json.loads(GEOMETRIA.read_text(encoding="utf-8"))
@@ -319,7 +365,7 @@ def _cruza_cero(v: dict) -> bool:
 def textos(d: dict) -> dict[str, str]:
     """Cifras del texto fijo de la pagina, ya formateadas en castellano; pipeline.claims fija cada una contra los marts."""
     c = {x["id"]: x["veredicto"] for x in d["cuencas"]}
-    vm, co, wy = c["vaca_muerta"], c["colorado"], c["wyoming"]
+    vm, co, wy, bc = c["vaca_muerta"], c["colorado"], c["wyoming"], c["bc"]
     rec = fuentes_mundo.recuentos(fuentes_mundo.cargar())
     return {
         "n_auditadas": str(rec["total"]), "n_entran": str(rec["entran"]), "n_con_fractura": str(rec["por_pozo_con_fractura"]),
@@ -328,11 +374,13 @@ def textos(d: dict) -> dict[str, str]:
         "wy_brecha": _pts(wy["brecha"]), "wy_ic_bajo": _pts(wy["ic_bajo_bloque"]), "wy_ic_alto": _pts(wy["ic_alto_bloque"]),
         "co_replica": str(int(bool(co["se_replica"]))), "co_lectura": _lectura(co["se_replica"]),
         "wy_replica": str(int(bool(wy["se_replica"]))), "wy_lectura": _lectura(wy["se_replica"]),
+        "bc_brecha": _pts(bc["brecha"]), "bc_ic_bajo": _pts(bc["ic_bajo_bloque"]), "bc_ic_alto": _pts(bc["ic_alto_bloque"]),
+        "bc_replica": str(int(bool(bc["se_replica"]))), "bc_lectura": _lectura(bc["se_replica"]),
         "wy_cero_n": str(int(_cruza_cero(wy))),
         "wy_cero": "el intervalo incluye el cero" if _cruza_cero(wy) else "el intervalo no incluye el cero",
         "replican": str(d["lectura"]["replican"]), "de": str(d["lectura"]["de"]),
         "mes_vm": d["cuencas"][0]["M"]["meta"]["mes_datos"], "mes_co": d["cuencas"][1]["M"]["meta"]["mes_datos"],
-        "mes_wy": d["cuencas"][2]["M"]["meta"]["mes_datos"],
+        "mes_wy": d["cuencas"][2]["M"]["meta"]["mes_datos"], "mes_bc": d["cuencas"][3]["M"]["meta"]["mes_datos"],
     }
 
 

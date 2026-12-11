@@ -76,7 +76,7 @@ def test_list_no_ejecuta_nada(falsos, capsys):
 def test_registro_real_tiene_el_orden_documentado():
     nombres = [p.nombre for p in run_all.PASOS]
     assert nombres[:5] == ["ingest", "build", "carga", "costo", "robustez"]
-    assert nombres[-5:] == ["report", "replay", "mundo", "globo", "claims"]
+    assert nombres[-5:] == ["bc_build", "replicacion_bc", "bc_gas", "familia", "claims"]
     assert nombres[nombres.index("bloques") + 1] == "dia_inicio"
     assert nombres[nombres.index("dia_inicio") + 1] == "carga_anual"
     assert next(p for p in run_all.PASOS if p.nombre == "ingest").solo_con_flag
@@ -85,7 +85,7 @@ def test_registro_real_tiene_el_orden_documentado():
     # the causal pages are built before wiki, which deletes them when their marts are absent
     assert nombres.index("hijo_pad") < nombres.index("causal") < nombres.index("causal_profundo") < nombres.index("colorado_build") < nombres.index("causal_profundo_colorado") < nombres.index("wiki")
     # this phase's designs: D10 to D12 and the bound after causal_profundo; Holm after both basins, before the pages
-    assert nombres.index("causal_profundo") < nombres.index("causal_exposicion") < nombres.index("apilado") < nombres.index("cota_rr")
+    assert nombres.index("causal_profundo") < nombres.index("causal_exposicion") < nombres.index("causal_gradiente") < nombres.index("apilado") < nombres.index("cota_rr")
     assert nombres.index("causal_profundo_colorado") < nombres.index("causal_profundo_wyoming") < nombres.index("inferencia") < nombres.index("wiki")
     assert next(p for p in run_all.PASOS if p.nombre == "causal_profundo_wyoming").requiere == "data/wyoming/warehouse.duckdb"
     # the basin family (inferencia), the replication pages (wiki) and the globe read mart_replicacion_wyoming: build it before them
@@ -100,7 +100,7 @@ def test_pasos_de_colorado_son_opcionales_y_estan_en_la_lista(capsys, tmp_path, 
     (tmp_path / "data" / "colorado").mkdir(parents=True)
     (tmp_path / "data" / "colorado" / "warehouse.duckdb").write_text("")
     co = [p for p in run_all.PASOS if p.solo_con_colorado]
-    assert [p.nombre for p in co] == ["colorado_ingest", "colorado_build", "globo"]
+    assert [p.nombre for p in co] == ["colorado_ingest", "colorado_build", "globo", "bc_ingest", "bc_build"]
     por_defecto = [p.nombre for p in run_all.seleccionar(run_all.PASOS)]
     assert not {p.nombre for p in co} & set(por_defecto)
     # the replication steps are not opt-in: they run whenever the Colorado warehouse is on disk
@@ -128,7 +128,7 @@ def test_pasos_de_colorado_son_opcionales_y_estan_en_la_lista(capsys, tmp_path, 
     assert run_all.main(["--list"]) == 0
     assert "con --with-colorado" in capsys.readouterr().out
     corren, omitidos = run_all.pasos_muestra()
-    assert not {"colorado_ingest", "colorado_build", "globo"} & (set(omitidos) | {p.nombre for p in corren})
+    assert not {"colorado_ingest", "colorado_build", "bc_ingest", "bc_build", "globo"} & (set(omitidos) | {p.nombre for p in corren})
 
 
 def test_requiere_deja_fuera_el_paso_si_falta_el_archivo(tmp_path, monkeypatch):

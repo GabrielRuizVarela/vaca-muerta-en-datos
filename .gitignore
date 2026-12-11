@@ -15,5 +15,7 @@ data/raw
 .pytest_cache/
 data/colorado/
 data/wyoming/
+# BC (BCER): los terminos prohiben redistribuir los crudos; cada corrida los baja (pipeline/bc/ingest.py)
+data/bc/
 # intermediate page of scripts/build_paper_pdf.sh
 docs/paper/vaca-muerta-paper.html

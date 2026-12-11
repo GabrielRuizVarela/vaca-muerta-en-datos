@@ -36,5 +36,6 @@ Esta lectura se fijó después de ver las cifras: el placebo de fechas de [repli
 ## Qué no prueba
 
 - Dentro de un operador cambian el área y el año, así que el ATT_W por operador no separa al operador de su área.
+- El corte sin YPF de D6, que incluye el cero, tiene su lectura de potencia (el efecto mínimo detectable) en [potencia_operadores.md](potencia_operadores.md).
 - k de n es un recuento, no una prueba conjunta: cada operador se lee a 95% por separado, sin ajuste por comparaciones múltiples.
 - Con solo sus propios controles, un operador chico pierde celdas, y su IC es más ancho que el del corte de D6.

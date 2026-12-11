@@ -43,6 +43,7 @@ El contrato:
    `wiki/hallazgos/linaje.md` se rehízo en la foto solo porque suma las dos tablas de replicacion_operadores y la de cota_rr_condicional (de 187 a 190 tablas, de 1052 a 1063 relaciones).
    Página nueva (replicacion-operadores-agua): `wiki/hallazgos/replicacion_operadores_agua.md` entró a la foto con sus cifras (el corte de agua de D2 operador por operador, pipeline/replicacion_operadores_agua.py).
    `wiki/hallazgos/linaje.md` se rehízo en la foto solo porque suma las cuatro tablas de replicacion_operadores_agua (de 190 a 194 tablas, de 1063 a 1079 relaciones).
+   Página nueva (potencia-sin-ypf): `wiki/hallazgos/potencia_operadores.md` entró a la foto con sus cifras (el MDE del corte de agua sin YPF, pipeline/potencia_operadores.py, regla c62e359). `wiki/hallazgos/replicacion_operadores_agua.md` suma una línea que la enlaza (entran D6 y el 80 de su texto no cambia cifras del análisis) y `wiki/hallazgos/linaje.md` se rehízo solo porque suma la tabla mart_potencia_operadores (de 197 a 198 tablas, de 1096 a 1101 relaciones).
    Otra excepción declarada (ronda4-texto): `wiki/hallazgos/cota_rr_condicional.md` suma sus referencias de método
    (Rambachan y Roth 2023, Andrews, Roth y Pakes 2023, HonestDiD 0.2.8) y la sección de la cláusula de la regla que no se
    siguió; entran solo las cifras de esas referencias (año, volumen, número, páginas, DOI y versión) y los identificadores
@@ -87,6 +88,28 @@ El contrato:
    línea del corte por orden del golpe (k = 2 y k >= 3, que repite cifras del corte de abajo con signo) y el párrafo de por qué las cuentas no
    se restan; las cifras salen de la corrida, no cambia ninguna cifra medida. `wiki/hallazgos/inferencia.md` nombra a R1 en el párrafo de la
    familia, con el SHA 0670d9c de su regla; la tabla no cambia (k = 20, 8 rechazos).
+   BC Montney, fase 2 (decision D161 "b"): `wiki/hallazgos/replicacion_bc.md` entra a la foto con sus cifras (la corrida de
+   pipeline.replicacion --cuenca bc, regla fijada en b13c00e, publico e6cac0f, y enmienda 5cd04f7, publico 30bf7c1);
+   `wiki/hallazgos/replicacion_cuencas.md` se rehizo en la foto porque BC entra a la familia (de 1 de 2 a 2 de 3 cuencas, y su fila).
+   BC en el globo (D161 "b", rama t3/globo-bc): `site/globo.html` suma la fila de Columbia Británica (-14,2, -20,1 a -7,3, las de
+   replicacion_bc.md), su mes de datos (2026-09) y la lectura pasa de 1 de 2 a 2 de 3 cuencas; la clave de esa página se rehizo solo por eso.
+   Revisión 1 de #265: el contorno de BC redondea sus esquinas a 0,1° (ninguna esquina señala un pozo solo) y su ficha suma la
+   entrada por D161 antes del motivo de la auditoría; la clave de `site/globo.html` se rehizo solo por eso.
+   El corte de gas de BC (pipeline/bc/gas.py, lectura del chief, D-pendiente) suma su seccion a `replicacion_bc.md`, rehecha en la foto.
+   Otra excepción declarada (t3/balance-agua): `wiki/hallazgos/balance_agua.md` es una página nueva, escrita por
+   pipeline.balance_agua (regla 1fa3b55): el agua de más del padre de D2 frente al agua de fractura del hijo. Sus cifras
+   salen de mart_balance_agua y las comprueba pipeline.claims; no cambia ninguna cifra de otra página. `wiki/hallazgos/linaje.md`
+   se rehízo solo porque suma sus dos tablas (de 199 a 201 tablas, de 1108 a 1120 relaciones).
+   X2 (t3/x2-instalaciones): `wiki/hallazgos/confusor_instalaciones.md` entra a la foto con sus cifras (la corrida de
+   pipeline.confusor_instalaciones, regla fijada en 4fe4d1e); cada cifra tiene su claim x2_* en pipeline.claims.
+   `wiki/hallazgos/linaje.md` se rehizo en la foto solo porque suma las dos tablas de X2, mart_confusor_instalaciones y
+   mart_confusor_instalaciones_veredicto (con X1 ya en la foto, de 199 a 201 tablas, de 1108 a 1118 relaciones).
+   X1 (cambio de extracción alrededor del golpe): `wiki/hallazgos/extraccion_golpe.md` entra a la foto con sus cifras (la corrida
+   de pipeline.extraccion_golpe, regla fijada en 24ecc27); no entra a la familia, así que inferencia.md no cambia. `wiki/hallazgos/linaje.md`
+   se rehízo solo porque suma sus dos tablas (de 197 a 199 tablas, de 1096 a 1108 relaciones).
+   Gradiente del agua de D2 (t3/gradiente-agua, regla 94daa66): `wiki/hallazgos/gradiente.md` entra a la foto con sus cifras (la corrida
+   de pipeline.causal_gradiente); `wiki/hallazgos/linaje.md` se rehízo solo porque suma mart_causal_gradiente y
+   mart_causal_gradiente_veredicto (de 199 a 201 tablas, de 1108 a 1118 relaciones).
 
 Para rehacer la foto (solo si cambia la base): `python tests/test_deslop_numeros.py --congelar <ref-git>`.
 Para rehacer solo las páginas cuyas cifras cambian a propósito: `python tests/test_deslop_numeros.py --refotear <ruta> [<ruta> ...]`.
