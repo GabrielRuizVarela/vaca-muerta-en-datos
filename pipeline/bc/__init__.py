@@ -45,9 +45,22 @@ eventos. Horizontal si ese largo es de al menos 457,2 m (los 1.500 ft del proxy 
 Hijo (el pozo que se fractura):
   * Fecha de fractura = la COMPLTN DATE mas antigua del pozo en hydraulic_fracture.csv (una fila por etapa; fecha DD-MON-AA, siglo
     20AA porque el archivo empieza en 2013). Un refrac de un pozo con fractura anterior en el archivo no es un hijo nuevo.
-  * Ventana: fractura en un mes entre 2018-07 y 2024-06 (inclusive), el pozo con ubicacion, horizontal y con liquido Montney/Doig.
+  * Ventana: fractura en un mes entre 2018-07 y 2024-06 (inclusive), el pozo con ubicacion, horizontal y con produccion
+    Montney/Doig (gas o liquido mayor que cero en algun mes; enmienda del 2026-11-29, ver abajo).
   * Fecha dudosa: si la fractura cae mas de 30 dias despues del primer mes con produccion (gas o liquido mayor que cero), el pozo se
     marca "fecha dudosa", se excluye de los hijos y se cuenta.
+
+Enmienda del 2026-11-29 al hijo (antes de calcular: ninguna cifra de BC, ni brecha, ni hijo contado, ni evento, ni control se
+calculo antes de esta enmienda; la fase 2 todavia no corrio). El texto de b13c00e pedia al hijo "liquido Montney/Doig"; queda asi:
+  * El hijo pide produccion Montney/Doig de cualquier producto, no liquido. Motivo: el resumen de fracturas de BCER trae pozos de
+    todas las formaciones, y la produccion Montney/Doig es la unica prueba de que el pozo es de esa formacion (en Colorado el
+    archivo ya es de la cuenca y el hijo no pide produccion). Un hijo de gas seco fractura igual cerca de los padres: pedirle liquido
+    lo sacaria sin razon, porque el indice que lee el estimador es el de los padres. Los hijos sin liquido se cuentan
+    (hijos_sin_liquido), como Colorado cuenta hijos_sin_produccion.
+  * La fecha dudosa se mide desde el primer mes con produccion de gas o liquido, no desde el primer mes con liquido como en
+    Colorado. Motivo: en una cuenca de gas un pozo que ya produjo gas antes de la fractura registrada tiene la fecha tan dudosa como
+    un pozo de petroleo de Colorado que ya produjo petroleo; medirla solo desde el liquido dejaria pasar esas fechas.
+  * Fuera de estos dos puntos el hijo es el de Colorado.
 
 Padre, bandas y controles: identicos a Colorado, Wyoming y Vaca Muerta. Padre con ubicacion, distinto del hijo, a menos de 5 km,
 con primer liquido al menos 6 meses antes del mes de fractura y caudal medio de liquido por dia calendario en los meses -3 a -1
